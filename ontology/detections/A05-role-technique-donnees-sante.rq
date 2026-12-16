@@ -1,0 +1,23 @@
+# A05 Accès accordé à un rôle uniquement technique sur des données de santé
+# Gravité : CRITIQUE. Les administrateurs système ne lisent pas les données de santé (interdiction du cours).
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  ?sujet hao:aPourDecision hao:accorde ;
+         hao:demandeur ?personne ;
+         hao:cible ?e ;
+         prov:startedAtTime ?horodatage .
+  ?e hao:aPourCategorie ?cat .
+  FILTER (?cat != hao:donnees_administratives)
+  ?personne hao:occupeRole ?rt .
+  ?rt rdf:type hao:RoleTechnique .
+  FILTER NOT EXISTS { ?personne hao:occupeRole ?rc . ?rc rdf:type hao:RoleClinique }
+  BIND ("Accès accordé à des données de santé pour un rôle technique" AS ?details)
+}
+ORDER BY ?horodatage

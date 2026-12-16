@@ -1,0 +1,29 @@
+# A06 Volume anormal de dossiers distincts consultés par jour
+# Gravité : MOYENNE. Paramètre lié par le moteur : ?seuil (xsd:integer, défaut 50 dossiers par jour).
+# ?horodatage est le premier accès du jour ; ?sujet est la personne (pas un accès).
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  {
+    SELECT ?personne ?jour (COUNT(DISTINCT ?dos) AS ?nb) (MIN(?t) AS ?horodatage)
+    WHERE {
+      ?a hao:demandeur ?personne ;
+         hao:aPourDecision hao:accorde ;
+         hao:cible/hao:appartientAuDossier ?dos ;
+         prov:startedAtTime ?t .
+      BIND (SUBSTR(STR(?t), 1, 10) AS ?jour)
+    }
+    GROUP BY ?personne ?jour
+  }
+  FILTER (?nb > ?seuil)
+  BIND (?personne AS ?sujet)
+  BIND (CONCAT(STR(?nb), " dossiers distincts consultés le ", ?jour,
+               " (seuil : ", STR(?seuil), ")") AS ?details)
+}
+ORDER BY DESC(?nb)

@@ -1,0 +1,33 @@
+# A04 Consultation de son propre dossier ou du dossier d'un collègue
+# Gravité : MOYENNE. Cas classique de curiosité interne ; souvent légitime si une relation de soin existe,
+# d'où la vérification de la relation de soin individuelle.
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  ?sujet hao:aPourDecision hao:accorde ;
+         hao:demandeur ?personne ;
+         hao:cible ?e ;
+         prov:startedAtTime ?horodatage .
+  ?e hao:appartientAuDossier ?dos .
+  ?dos hao:dossierDe ?patient .
+  # Attention à la portée SPARQL : les FILTER portent sur des variables liées dans ce groupe.
+  FILTER (?patient = ?personne
+          || (EXISTS { ?patient hao:occupeRole ?r }
+              && NOT EXISTS {
+                   ?rs hao:concerneProfessionnel ?personne ;
+                       hao:concernePatient ?patient ;
+                       prov:startedAtTime ?debut .
+                   FILTER (?debut <= ?horodatage)
+                   FILTER NOT EXISTS { ?rs prov:endedAtTime ?fin . FILTER (?fin < ?horodatage) }
+                 }))
+  BIND (IF(?patient = ?personne,
+           "Consultation de son propre dossier",
+           "Consultation du dossier d'un membre du personnel sans relation de soin") AS ?details)
+}
+ORDER BY ?horodatage

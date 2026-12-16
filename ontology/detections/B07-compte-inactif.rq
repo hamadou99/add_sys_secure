@@ -1,0 +1,18 @@
+# B07 Compte actif sans connexion depuis longtemps
+# Gravité : FAIBLE. Paramètre : ?dateLimite (xsd:dateTime = dateReference - 90 jours, calculée en Java).
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  ?sujet rdf:type hao:Compte ;
+         hao:estActif true ;
+         hao:derniereConnexion ?horodatage .
+  FILTER (?horodatage < ?dateLimite)
+  OPTIONAL { ?sujet hao:proprietaire ?personne }
+  BIND (CONCAT("Aucune connexion depuis le ", SUBSTR(STR(?horodatage), 1, 10)) AS ?details)
+}

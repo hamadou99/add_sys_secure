@@ -1,0 +1,27 @@
+# C02 Consultation reprise de QC2 du projet HealthAccessOnto.
+# Exposée par l'API (docs/06-api.md) ; ce n'est pas une détection.
+# QC2 : Quelles catégories de données chaque rôle peut-il lire ?
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?role (GROUP_CONCAT(DISTINCT ?cat; separator=", ") AS ?categories_lisibles)
+WHERE {
+  ?permission a hao:Permission ;
+              hao:assigneA ?r ;
+              hao:autoriseAction odrl:read ;
+              hao:porteSur ?c .
+  FILTER NOT EXISTS {
+    ?interdiction a hao:Interdiction ;
+                  hao:assigneA ?r ;
+                  hao:autoriseAction odrl:read ;
+                  hao:porteSur ?c .
+  }
+  ?r rdfs:label ?role .
+  ?c rdfs:label ?cat .
+}
+GROUP BY ?role
+ORDER BY ?role

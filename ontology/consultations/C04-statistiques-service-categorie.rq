@@ -1,0 +1,20 @@
+# C04 Consultation reprise de QC10 du projet HealthAccessOnto.
+# Exposée par l'API (docs/06-api.md) ; ce n'est pas une détection.
+# QC10 : Quel est le nombre d'accès par service et par catégorie de données ?
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?service ?categorie (COUNT(?demande) AS ?acces)
+       (SUM(IF(?decision = hao:refuse, 1, 0)) AS ?refus)
+WHERE {
+  ?demande a hao:DemandeAcces ;
+           hao:demandeur/hao:membreDe/rdfs:label ?service ;
+           hao:cible/hao:aPourCategorie/rdfs:label ?categorie ;
+           hao:aPourDecision ?decision .
+}
+GROUP BY ?service ?categorie
+ORDER BY DESC(?acces) ?service

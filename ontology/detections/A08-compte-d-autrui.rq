@@ -1,0 +1,18 @@
+# A08 Accès réalisé avec un compte qui n'appartient pas au demandeur, ou sans propriétaire
+# Gravité : ELEVEE. Atteinte directe à l'attribuabilité (session partagée, compte générique).
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  ?sujet hao:demandeur ?personne ;
+         hao:compteUtilise ?c ;
+         prov:startedAtTime ?horodatage .
+  OPTIONAL { ?c hao:proprietaire ?titulaire }
+  FILTER (!BOUND(?titulaire) || ?titulaire != ?personne)
+  OPTIONAL { ?c rdfs:label ?login }
+  BIND (CONCAT("Accès réalisé avec le compte « ", COALESCE(STR(?login), STR(?c)), " » ",
+               IF(BOUND(?titulaire), "d'une autre personne", "sans propriétaire")) AS ?details)
+}
+ORDER BY ?horodatage

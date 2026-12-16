@@ -1,0 +1,260 @@
+@prefix :     <https://example.org/healthaccessonto/data#> .
+@prefix hao:  <https://example.org/healthaccessonto#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix odrl: <http://www.w3.org/ns/odrl/2/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+#################################################################
+#  Jeu de données fictif : Hôpital Lac-Léman (établissement imaginaire)
+#  Toutes les personnes et situations sont inventées.
+#################################################################
+
+<https://example.org/healthaccessonto/data> a owl:Ontology ;
+    owl:imports <https://example.org/healthaccessonto> ;
+    dcterms:title "HealthAccessOnto : jeu de données fictif"@fr ;
+    dcterms:creator "Papa Hamadou Sall" ;
+    dcterms:created "2026-12-04"^^xsd:date ;
+    rdfs:comment "Instances construites pour exercer chacune des 12 questions de compétence, y compris des anomalies volontaires (cumul de rôles, compte orphelin, session trop longue, accès d'urgence non justifié, compte d'un employé parti)."@fr .
+
+#################################################################
+#  1. Organisation (8)
+#################################################################
+
+:hopital_lac_leman a owl:NamedIndividual , hao:Hopital ; rdfs:label "Hôpital Lac-Léman (fictif)"@fr .
+
+:svc_urgences      a owl:NamedIndividual , hao:ServiceHospitalier ; rdfs:label "Service des urgences"@fr ;    hao:estRattacheA :hopital_lac_leman .
+:svc_cardiologie   a owl:NamedIndividual , hao:ServiceHospitalier ; rdfs:label "Service de cardiologie"@fr ;   hao:estRattacheA :hopital_lac_leman .
+:svc_psychiatrie   a owl:NamedIndividual , hao:ServiceHospitalier ; rdfs:label "Service de psychiatrie"@fr ;   hao:estRattacheA :hopital_lac_leman .
+:svc_unite_crise   a owl:NamedIndividual , hao:ServiceHospitalier ; rdfs:label "Unité de crise psychiatrique"@fr ;
+    hao:estRattacheA :svc_psychiatrie ;
+    rdfs:comment "Rattachée à la psychiatrie, donc à l'hôpital par transitivité."@fr .
+:svc_genetique     a owl:NamedIndividual , hao:ServiceHospitalier ; rdfs:label "Service de génétique médicale"@fr ; hao:estRattacheA :hopital_lac_leman .
+:svc_infectiologie a owl:NamedIndividual , hao:ServiceHospitalier ; rdfs:label "Service d'infectiologie"@fr ; hao:estRattacheA :hopital_lac_leman .
+:svc_dsi           a owl:NamedIndividual , hao:ServiceHospitalier ; rdfs:label "Direction des systèmes d'information"@fr ; hao:estRattacheA :hopital_lac_leman .
+
+# Service dont relève chaque catégorie sensible (pour QC5)
+hao:donnees_psychiatriques hao:relevantDuService :svc_psychiatrie .
+hao:donnees_genetiques     hao:relevantDuService :svc_genetique .
+hao:donnees_vih            hao:relevantDuService :svc_infectiologie .
+
+#################################################################
+#  2. Professionnels (12)
+#  Le type Medecin / Infirmier / AdminSysteme / Auditeur n'est PAS
+#  saisi : il est déduit du rôle par le raisonneur.
+#################################################################
+
+:dr_martin   a owl:NamedIndividual , hao:Personne ; foaf:name "Claire Martin" ;   hao:occupeRole hao:role_medecin ;   hao:membreDe :svc_cardiologie .
+:dr_diallo   a owl:NamedIndividual , hao:Personne ; foaf:name "Moussa Diallo" ;   hao:occupeRole hao:role_medecin ;   hao:membreDe :svc_urgences .
+:dr_keller   a owl:NamedIndividual , hao:Personne ; foaf:name "Anna Keller" ;     hao:occupeRole hao:role_medecin ;   hao:membreDe :svc_psychiatrie .
+:dr_rossi    a owl:NamedIndividual , hao:Personne ; foaf:name "Marco Rossi" ;     hao:occupeRole hao:role_medecin ;   hao:membreDe :svc_genetique .
+:inf_bernard a owl:NamedIndividual , hao:Personne ; foaf:name "Julie Bernard" ;   hao:occupeRole hao:role_infirmier ; hao:membreDe :svc_cardiologie .
+:inf_moreau  a owl:NamedIndividual , hao:Personne ; foaf:name "Lucas Moreau" ;    hao:occupeRole hao:role_infirmier ; hao:membreDe :svc_urgences .
+:inf_ndiaye  a owl:NamedIndividual , hao:Personne ; foaf:name "Awa Ndiaye" ;      hao:occupeRole hao:role_infirmier ; hao:membreDe :svc_unite_crise .
+:adm_lopez   a owl:NamedIndividual , hao:Personne ; foaf:name "Diego Lopez" ;     hao:occupeRole hao:role_admin_systeme ; hao:membreDe :svc_dsi .
+:aud_favre   a owl:NamedIndividual , hao:Personne ; foaf:name "Sophie Favre" ;    hao:occupeRole hao:role_auditeur ;  hao:membreDe :svc_dsi .
+
+# Anomalie QC9 : cumul administration système + audit
+:adm_weber   a owl:NamedIndividual , hao:Personne ; foaf:name "Thomas Weber" ;
+    hao:occupeRole hao:role_admin_systeme , hao:role_auditeur ; hao:membreDe :svc_dsi .
+
+# Anomalie QC11 : médecin parti, compte resté actif
+:dr_blanc    a owl:NamedIndividual , hao:Personne ; foaf:name "Pierre Blanc" ;    hao:occupeRole hao:role_medecin ;   hao:membreDe :svc_cardiologie ;
+    hao:dateDepart "2026-09-30T23:59:59"^^xsd:dateTime .
+
+# Professionnelle qui est aussi patiente (Patient et Professionnel non disjointes)
+:inf_girard  a owl:NamedIndividual , hao:Personne , hao:Patient ; foaf:name "Nadia Girard" ;
+    hao:occupeRole hao:role_infirmier ; hao:membreDe :svc_urgences ; hao:identifiantPatient "P006" .
+
+#################################################################
+#  3. Patients (5 + inf_girard)
+#################################################################
+
+:pat_01 a owl:NamedIndividual , hao:Patient ; foaf:name "Jean Dubois" ;     hao:identifiantPatient "P001" .
+:pat_02 a owl:NamedIndividual , hao:Patient ; foaf:name "Fatou Sow" ;       hao:identifiantPatient "P002" .
+:pat_03 a owl:NamedIndividual , hao:Patient ; foaf:name "Luca Bianchi" ;    hao:identifiantPatient "P003" .
+:pat_04 a owl:NamedIndividual , hao:Patient ; foaf:name "Emma Schneider" ;  hao:identifiantPatient "P004" .
+:pat_05 a owl:NamedIndividual , hao:Patient ; foaf:name "Karim Haddad" ;    hao:identifiantPatient "P005" .
+
+#################################################################
+#  4. Dossiers (6) et éléments de données (8)
+#################################################################
+
+:dos_01 a owl:NamedIndividual , hao:DossierPatient ; rdfs:label "Dossier P001"@fr ; hao:dossierDe :pat_01 ; hao:contientElement :el_01 , :el_02 .
+:dos_02 a owl:NamedIndividual , hao:DossierPatient ; rdfs:label "Dossier P002"@fr ; hao:dossierDe :pat_02 ; hao:contientElement :el_03 , :el_04 .
+:dos_03 a owl:NamedIndividual , hao:DossierPatient ; rdfs:label "Dossier P003"@fr ; hao:dossierDe :pat_03 ; hao:contientElement :el_05 .
+:dos_04 a owl:NamedIndividual , hao:DossierPatient ; rdfs:label "Dossier P004"@fr ; hao:dossierDe :pat_04 ; hao:contientElement :el_06 .
+:dos_05 a owl:NamedIndividual , hao:DossierPatient ; rdfs:label "Dossier P005"@fr ; hao:dossierDe :pat_05 ; hao:contientElement :el_07 .
+:dos_06 a owl:NamedIndividual , hao:DossierPatient ; rdfs:label "Dossier P006"@fr ; hao:dossierDe :inf_girard ; hao:contientElement :el_08 .
+
+:el_01 a owl:NamedIndividual , hao:ElementDeDonnees ; rdfs:label "ECG et compte rendu cardiologique"@fr ; hao:aPourCategorie hao:donnees_cliniques .
+:el_02 a owl:NamedIndividual , hao:ElementDeDonnees ; rdfs:label "Fiche administrative et assurance"@fr ; hao:aPourCategorie hao:donnees_administratives .
+:el_03 a owl:NamedIndividual , hao:ElementDeDonnees ; rdfs:label "Évaluation psychiatrique"@fr ;          hao:aPourCategorie hao:donnees_psychiatriques .
+:el_04 a owl:NamedIndividual , hao:ElementDeDonnees ; rdfs:label "Bilan sanguin"@fr ;                     hao:aPourCategorie hao:donnees_cliniques .
+:el_05 a owl:NamedIndividual , hao:ElementDeDonnees ; rdfs:label "Séquençage génétique"@fr ;              hao:aPourCategorie hao:donnees_genetiques .
+:el_06 a owl:NamedIndividual , hao:ElementDeDonnees ; rdfs:label "Charge virale VIH"@fr ;                 hao:aPourCategorie hao:donnees_vih .
+:el_07 a owl:NamedIndividual , hao:ElementDeDonnees ; rdfs:label "Suivi post-opératoire"@fr ;             hao:aPourCategorie hao:donnees_cliniques .
+:el_08 a owl:NamedIndividual , hao:ElementDeDonnees ; rdfs:label "Note de suivi psychiatrique"@fr ;       hao:aPourCategorie hao:donnees_psychiatriques .
+
+#################################################################
+#  5. Relations de soin (8)
+#################################################################
+
+:rs_01 a owl:NamedIndividual , hao:RelationDeSoin ; hao:concerneProfessionnel :dr_martin ;   hao:concernePatient :pat_01 ; hao:estActif true ;
+    prov:startedAtTime "2026-10-01T08:00:00"^^xsd:dateTime .
+:rs_02 a owl:NamedIndividual , hao:RelationDeSoin ; hao:concerneProfessionnel :inf_bernard ; hao:concernePatient :pat_01 ; hao:estActif true ;
+    prov:startedAtTime "2026-10-01T08:00:00"^^xsd:dateTime .
+:rs_03 a owl:NamedIndividual , hao:RelationDeSoin ; hao:concerneProfessionnel :dr_keller ;   hao:concernePatient :pat_02 ; hao:estActif true ;
+    prov:startedAtTime "2026-09-15T10:00:00"^^xsd:dateTime .
+:rs_04 a owl:NamedIndividual , hao:RelationDeSoin ; hao:concerneProfessionnel :dr_rossi ;    hao:concernePatient :pat_03 ; hao:estActif true ;
+    prov:startedAtTime "2026-10-20T09:00:00"^^xsd:dateTime .
+:rs_05 a owl:NamedIndividual , hao:RelationDeSoin ; hao:concerneProfessionnel :dr_diallo ;   hao:concernePatient :pat_04 ; hao:estActif true ;
+    prov:startedAtTime "2026-11-18T03:00:00"^^xsd:dateTime .
+:rs_06 a owl:NamedIndividual , hao:RelationDeSoin ; hao:concerneProfessionnel :dr_martin ;   hao:concernePatient :pat_05 ; hao:estActif false ;
+    prov:startedAtTime "2026-06-01T08:00:00"^^xsd:dateTime ; prov:endedAtTime "2026-08-31T18:00:00"^^xsd:dateTime ;
+    rdfs:comment "Relation terminée : dr_martin ne traite plus pat_05."@fr .
+:rs_07 a owl:NamedIndividual , hao:RelationDeSoin ; hao:concerneProfessionnel :inf_ndiaye ;  hao:concernePatient :pat_02 ; hao:estActif true ;
+    prov:startedAtTime "2026-09-15T10:00:00"^^xsd:dateTime .
+:rs_08 a owl:NamedIndividual , hao:RelationDeSoin ; hao:concerneProfessionnel :dr_keller ;   hao:concernePatient :inf_girard ; hao:estActif true ;
+    prov:startedAtTime "2026-11-02T14:00:00"^^xsd:dateTime .
+
+#################################################################
+#  6. Politiques d'accès (6)
+#################################################################
+
+:pol_medecin_clinique a owl:NamedIndividual , hao:Permission ;
+    rdfs:label "Les médecins lisent et modifient les données cliniques"@fr ;
+    hao:assigneA hao:role_medecin ; hao:porteSur hao:donnees_cliniques ; hao:autoriseAction odrl:read , odrl:modify .
+
+:pol_medecin_sensible a owl:NamedIndividual , hao:Permission ;
+    rdfs:label "Les médecins lisent les données sensibles de leurs patients"@fr ;
+    hao:assigneA hao:role_medecin ;
+    hao:porteSur hao:donnees_psychiatriques , hao:donnees_genetiques , hao:donnees_vih ;
+    hao:autoriseAction odrl:read ;
+    rdfs:comment "Condition « de leurs patients » vérifiée par la règle SWRL sur la relation de soin."@fr .
+
+:pol_infirmier_clinique a owl:NamedIndividual , hao:Permission ;
+    rdfs:label "Les infirmiers lisent les données cliniques"@fr ;
+    hao:assigneA hao:role_infirmier ; hao:porteSur hao:donnees_cliniques ; hao:autoriseAction odrl:read .
+
+:pol_auditeur_admin a owl:NamedIndividual , hao:Permission ;
+    rdfs:label "Les auditeurs lisent les données administratives"@fr ;
+    hao:assigneA hao:role_auditeur ; hao:porteSur hao:donnees_administratives ; hao:autoriseAction odrl:read .
+
+:pol_admin_interdit_sante a owl:NamedIndividual , hao:Interdiction ;
+    rdfs:label "Les administrateurs système ne lisent pas les données de santé"@fr ;
+    hao:assigneA hao:role_admin_systeme ;
+    hao:porteSur hao:donnees_cliniques , hao:donnees_psychiatriques , hao:donnees_genetiques , hao:donnees_vih ;
+    hao:autoriseAction odrl:read .
+
+:pol_export_sensible_interdit a owl:NamedIndividual , hao:Interdiction ;
+    rdfs:label "Personne n'exporte des données sensibles"@fr ;
+    hao:assigneA hao:role_medecin , hao:role_infirmier ;
+    hao:porteSur hao:donnees_psychiatriques , hao:donnees_genetiques , hao:donnees_vih ;
+    hao:autoriseAction hao:exporter .
+
+#################################################################
+#  7. Demandes d'accès : journal d'audit (12)
+#################################################################
+
+:da_01 a owl:NamedIndividual , hao:DemandeAcces ; hao:demandeur :dr_martin ; hao:cible :el_01 ; hao:actionDemandee odrl:read ;
+    hao:dansContexte hao:soinNormal ; hao:aPourDecision hao:accorde ; hao:politiqueAppliquee :pol_medecin_clinique ;
+    prov:startedAtTime "2026-11-03T09:12:00"^^xsd:dateTime .
+
+:da_02 a owl:NamedIndividual , hao:DemandeAcces ; hao:demandeur :inf_bernard ; hao:cible :el_01 ; hao:actionDemandee odrl:read ;
+    hao:dansContexte hao:soinNormal ; hao:aPourDecision hao:accorde ; hao:politiqueAppliquee :pol_infirmier_clinique ;
+    prov:startedAtTime "2026-11-03T10:05:00"^^xsd:dateTime .
+
+:da_03 a owl:NamedIndividual , hao:DemandeAcces ; hao:demandeur :dr_keller ; hao:cible :el_03 ; hao:actionDemandee odrl:read ;
+    hao:dansContexte hao:soinNormal ; hao:aPourDecision hao:accorde ; hao:politiqueAppliquee :pol_medecin_sensible ;
+    prov:startedAtTime "2026-11-05T14:30:00"^^xsd:dateTime .
+
+# QC3 : refus selon une interdiction
+:da_04 a owl:NamedIndividual , hao:DemandeAcces ; hao:demandeur :adm_lopez ; hao:cible :el_04 ; hao:actionDemandee odrl:read ;
+    hao:dansContexte hao:soinNormal ; hao:aPourDecision hao:refuse ; hao:politiqueAppliquee :pol_admin_interdit_sante ;
+    prov:startedAtTime "2026-11-06T16:40:00"^^xsd:dateTime .
+
+# QC3 : refus d'export de données sensibles
+:da_05 a owl:NamedIndividual , hao:DemandeAcces ; hao:demandeur :dr_rossi ; hao:cible :el_05 ; hao:actionDemandee hao:exporter ;
+    hao:dansContexte hao:soinNormal ; hao:aPourDecision hao:refuse ; hao:politiqueAppliquee :pol_export_sensible_interdit ;
+    prov:startedAtTime "2026-11-07T11:20:00"^^xsd:dateTime .
+
+# QC4 + QC5 : break-glass justifié, données psychiatriques lues depuis les urgences
+:da_06 a owl:NamedIndividual , hao:DemandeAcces ; hao:demandeur :dr_diallo ; hao:cible :el_03 ; hao:actionDemandee odrl:read ;
+    hao:dansContexte hao:urgence ; hao:aPourDecision hao:accorde ;
+    hao:justification "Patiente agitée admise aux urgences : historique psychiatrique nécessaire avant sédation." ;
+    prov:startedAtTime "2026-11-18T03:12:00"^^xsd:dateTime .
+
+# QC4 + QC5 : break-glass NON justifié, données VIH lues depuis les urgences
+:da_07 a owl:NamedIndividual , hao:DemandeAcces ; hao:demandeur :inf_moreau ; hao:cible :el_06 ; hao:actionDemandee odrl:read ;
+    hao:dansContexte hao:urgence ; hao:aPourDecision hao:accorde ;
+    prov:startedAtTime "2026-11-19T02:47:00"^^xsd:dateTime .
+
+# Accès accordé alors que la relation de soin est terminée (rs_06)
+:da_08 a owl:NamedIndividual , hao:DemandeAcces ; hao:demandeur :dr_martin ; hao:cible :el_07 ; hao:actionDemandee odrl:read ;
+    hao:dansContexte hao:soinNormal ; hao:aPourDecision hao:accorde ; hao:politiqueAppliquee :pol_medecin_clinique ;
+    prov:startedAtTime "2026-11-20T08:55:00"^^xsd:dateTime .
+
+# QC5 (cas négatif) : unité de crise rattachée à la psychiatrie, accès légitime par transitivité
+:da_09 a owl:NamedIndividual , hao:DemandeAcces ; hao:demandeur :inf_ndiaye ; hao:cible :el_08 ; hao:actionDemandee odrl:read ;
+    hao:dansContexte hao:soinNormal ; hao:aPourDecision hao:accorde ;
+    prov:startedAtTime "2026-11-21T09:30:00"^^xsd:dateTime .
+
+# QC11 : accès d'un médecin parti le 30.09.2026
+:da_10 a owl:NamedIndividual , hao:DemandeAcces ; hao:demandeur :dr_blanc ; hao:cible :el_02 ; hao:actionDemandee odrl:read ;
+    hao:dansContexte hao:soinNormal ; hao:aPourDecision hao:accorde ;
+    prov:startedAtTime "2026-11-15T19:02:00"^^xsd:dateTime .
+
+# QC3 : refus sans politique explicite (aucune relation de soin)
+:da_11 a owl:NamedIndividual , hao:DemandeAcces ; hao:demandeur :dr_keller ; hao:cible :el_05 ; hao:actionDemandee odrl:read ;
+    hao:dansContexte hao:soinNormal ; hao:aPourDecision hao:refuse ;
+    hao:justification "Refus par défaut : aucune relation de soin avec le patient." ;
+    prov:startedAtTime "2026-11-22T15:10:00"^^xsd:dateTime .
+
+:da_12 a owl:NamedIndividual , hao:DemandeAcces ; hao:demandeur :dr_rossi ; hao:cible :el_05 ; hao:actionDemandee odrl:read ;
+    hao:dansContexte hao:soinNormal ; hao:aPourDecision hao:accorde ; hao:politiqueAppliquee :pol_medecin_sensible ;
+    prov:startedAtTime "2026-11-23T10:00:00"^^xsd:dateTime .
+
+#################################################################
+#  8. Accès à privilèges (PAM) : systèmes (3), comptes (6), sessions (4)
+#################################################################
+
+:si_dpi    a owl:NamedIndividual , hao:SystemeInformatique ; rdfs:label "Base du dossier patient informatisé"@fr .
+:si_ldap   a owl:NamedIndividual , hao:SystemeInformatique ; rdfs:label "Annuaire LDAP"@fr .
+:si_backup a owl:NamedIndividual , hao:SystemeInformatique ; rdfs:label "Serveur de sauvegarde"@fr .
+
+:cpt_lopez_admin a owl:NamedIndividual , hao:ComptePrivilegie ; rdfs:label "adm-lopez"@fr ;
+    hao:proprietaire :adm_lopez ; hao:donneAccesA :si_dpi ; hao:estActif true .
+:cpt_weber_admin a owl:NamedIndividual , hao:ComptePrivilegie ; rdfs:label "adm-weber"@fr ;
+    hao:proprietaire :adm_weber ; hao:donneAccesA :si_ldap ; hao:estActif true .
+
+# QC6 : comptes à privilèges sans propriétaire humain
+:cpt_svc_backup a owl:NamedIndividual , hao:ComptePrivilegie ; rdfs:label "svc-backup (compte de service)"@fr ;
+    hao:donneAccesA :si_backup ; hao:estActif true .
+:cpt_root_dpi a owl:NamedIndividual , hao:ComptePrivilegie ; rdfs:label "root-dpi (compte partagé)"@fr ;
+    hao:donneAccesA :si_dpi ; hao:estActif true .
+
+:cpt_martin a owl:NamedIndividual , hao:Compte ; rdfs:label "cmartin"@fr ; hao:proprietaire :dr_martin ; hao:estActif true .
+# QC11 : compte encore actif d'un employé parti
+:cpt_blanc  a owl:NamedIndividual , hao:Compte ; rdfs:label "pblanc"@fr ;  hao:proprietaire :dr_blanc ;  hao:estActif true .
+
+:ses_01 a owl:NamedIndividual , hao:SessionPrivilegiee ; hao:viaCompte :cpt_lopez_admin ;
+    prov:startedAtTime "2026-11-10T08:00:00"^^xsd:dateTime ; prov:endedAtTime "2026-11-10T09:00:00"^^xsd:dateTime ;
+    hao:dureeMaxMinutes "120"^^xsd:positiveInteger ; hao:approuvePar :aud_favre .
+
+# QC7 : session de 330 minutes pour 240 autorisées, auto-approuvée
+:ses_02 a owl:NamedIndividual , hao:SessionPrivilegiee ; hao:viaCompte :cpt_weber_admin ;
+    prov:startedAtTime "2026-11-12T22:00:00"^^xsd:dateTime ; prov:endedAtTime "2026-11-13T03:30:00"^^xsd:dateTime ;
+    hao:dureeMaxMinutes "240"^^xsd:positiveInteger ; hao:approuvePar :adm_weber .
+
+# QC7 : session sans approbation
+:ses_03 a owl:NamedIndividual , hao:SessionPrivilegiee ; hao:viaCompte :cpt_root_dpi ;
+    prov:startedAtTime "2026-11-20T14:00:00"^^xsd:dateTime ; prov:endedAtTime "2026-11-20T14:45:00"^^xsd:dateTime ;
+    hao:dureeMaxMinutes "60"^^xsd:positiveInteger .
+
+:ses_04 a owl:NamedIndividual , hao:SessionPrivilegiee ; hao:viaCompte :cpt_svc_backup ;
+    prov:startedAtTime "2026-11-21T02:00:00"^^xsd:dateTime ; prov:endedAtTime "2026-11-21T02:30:00"^^xsd:dateTime ;
+    hao:dureeMaxMinutes "60"^^xsd:positiveInteger ; hao:approuvePar :adm_lopez .

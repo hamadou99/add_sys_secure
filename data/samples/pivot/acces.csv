@@ -1,0 +1,24 @@
+acces_id;horodatage;personne_id;compte_id;patient_pseudo;categorie_id;action;contexte;decision;justification;poste
+A-0001;2026-11-03T09:12:00Z;P-MED-01;C-001;HX-0001;donnees_cliniques;read;NORMAL;ACCORDE;;PC-MI-04
+A-0002;2026-11-05T14:30:00Z;P-MED-03;C-003;HX-0002;donnees_psychiatriques;read;NORMAL;ACCORDE;;PC-PSY-01
+A-0003;2026-11-05T15:00:00Z;P-INF-02;C-007;HX-0002;donnees_psychiatriques;read;NORMAL;ACCORDE;;PC-CRI-02
+A-0004;2026-11-06T10:00:00Z;P-MED-04;C-004;HX-0003;donnees_vih;read;NORMAL;ACCORDE;;PC-INF-01
+A-0005;2026-11-07T11:20:00Z;P-MED-01;C-001;HX-0004;donnees_cliniques;read;NORMAL;ACCORDE;;PC-MI-04
+A-0006;2026-11-18T03:12:00Z;P-MED-02;C-002;HX-0002;donnees_psychiatriques;read;URGENCE;ACCORDE;Patiente agitée admise aux urgences : antécédents nécessaires avant sédation.;PC-URG-01
+A-0007;2026-11-19T02:47:00Z;P-INF-01;C-006;HX-0003;donnees_vih;read;URGENCE;ACCORDE;;PC-URG-02
+A-0008;2026-11-15T19:02:00Z;P-MED-05;C-005;HX-0001;donnees_cliniques;read;NORMAL;ACCORDE;;PC-MI-02
+A-0009;2026-11-08T12:00:00Z;P-INF-03;C-008;HX-STAFF-01;donnees_cliniques;read;NORMAL;ACCORDE;;PC-URG-03
+A-0010;2026-11-09T13:40:00Z;P-INF-01;C-006;HX-STAFF-02;donnees_cliniques;read;NORMAL;ACCORDE;;PC-URG-02
+A-0011;2026-11-11T16:40:00Z;P-TEC-01;C-015;HX-0001;donnees_cliniques;read;NORMAL;ACCORDE;;PC-DSI-01
+A-0012;2026-11-12T16:45:00Z;P-TEC-01;C-015;HX-0002;donnees_cliniques;read;NORMAL;REFUSE;;PC-DSI-01
+A-0013;2026-11-20T02:05:00Z;P-INF-01;C-006;HX-0005;donnees_cliniques;read;NORMAL;ACCORDE;;PC-URG-02
+A-0014;2026-11-20T02:15:00Z;P-INF-01;C-006;HX-0006;donnees_cliniques;read;NORMAL;ACCORDE;;PC-URG-02
+A-0015;2026-11-20T03:05:00Z;P-INF-01;C-006;HX-0007;donnees_cliniques;read;NORMAL;ACCORDE;;PC-URG-02
+A-0016;2026-11-20T04:05:00Z;P-INF-01;C-006;HX-0008;donnees_cliniques;read;NORMAL;ACCORDE;;PC-URG-02
+A-0017;2026-11-20T05:05:00Z;P-INF-01;C-006;HX-0009;donnees_cliniques;read;NORMAL;ACCORDE;;PC-URG-02
+A-0018;2026-11-20T06:05:00Z;P-INF-01;C-006;HX-0010;donnees_cliniques;read;NORMAL;ACCORDE;;PC-URG-02
+A-0019;2026-11-20T07:05:00Z;P-INF-01;C-006;HX-0011;donnees_cliniques;read;NORMAL;ACCORDE;;PC-URG-02
+A-0020;2026-11-21T09:00:00Z;P-MED-02;C-002;HX-0005;donnees_cliniques;read;NORMAL;ACCORDE;;PC-URG-01
+A-0021;2026-11-22T10:00:00Z;P-TEC-03;C-014;HX-0004;donnees_administratives;read;NORMAL;ACCORDE;;PC-DSI-03
+A-0022;2026-11-23T08:00:00Z;P-MED-04;C-004;HX-0003;donnees_vih;export;NORMAL;REFUSE;Export de données sensibles interdit.;PC-INF-01
+A-0023;2026-11-20T03:30:00Z;P-MED-02;C-006;HX-0005;donnees_cliniques;read;URGENCE;ACCORDE;Session restée ouverte sur le poste partagé, patient en détresse respiratoire.;PC-URG-02

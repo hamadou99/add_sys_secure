@@ -1,0 +1,27 @@
+# A03 Donnée sensible consultée hors du service concerné (QC5)
+# Gravité : ELEVEE.
+# Le chemin estRattacheA* accepte le service concerné ou toute unité qui en relève.
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  ?sujet hao:aPourDecision hao:accorde ;
+         hao:demandeur ?personne ;
+         hao:cible ?e ;
+         hao:dansContexte ?ctx ;
+         prov:startedAtTime ?horodatage .
+  ?e rdf:type hao:ElementSensible ;
+     hao:aPourCategorie ?cat .
+  ?cat hao:relevantDuService ?svcConcerne .
+  FILTER NOT EXISTS { ?personne hao:membreDe/hao:estRattacheA* ?svcConcerne }
+  OPTIONAL { ?cat rdfs:label ?libCat . FILTER (lang(?libCat) = "fr") }
+  BIND (CONCAT("Donnée sensible (", COALESCE(STR(?libCat), STR(?cat)),
+               ") consultée hors du service concerné, contexte : ",
+               IF(?ctx = hao:urgence, "urgence", "soin normal")) AS ?details)
+}
+ORDER BY ?horodatage

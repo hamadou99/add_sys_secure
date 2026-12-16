@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<catalog prefer="public" xmlns="urn:oasis:names:tc:entity:xmlns:1.0">
+    <uri id="HealthAccessOnto" name="https://example.org/healthaccessonto" uri="healthaccessonto.ttl"/>
+    <uri id="HealthAccessOnto-version" name="https://example.org/healthaccessonto/0.2" uri="healthaccessonto.ttl"/>
+</catalog>

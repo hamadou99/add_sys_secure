@@ -1,0 +1,24 @@
+# C05 Consultation reprise de QC12 du projet HealthAccessOnto.
+# Paramètre : ?dossier (IRI du dossier, lié par le moteur).
+# Exposée par l'API (docs/06-api.md) ; ce n'est pas une détection.
+# QC12 : Quels sont les accès à un dossier donné : qui, quand, quelle action ?
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?date ?demandeur ?element ?action ?contexte ?decision
+WHERE {
+  ?e hao:appartientAuDossier ?dossier ;
+     rdfs:label ?element .
+  ?demande hao:cible ?e ;
+           prov:startedAtTime ?date ;
+           hao:demandeur/foaf:name ?demandeur ;
+           hao:actionDemandee/rdfs:label ?action ;
+           hao:dansContexte/rdfs:label ?contexte ;
+           hao:aPourDecision/rdfs:label ?decision .
+  FILTER (lang(?action) = "fr")
+}
+ORDER BY ?date

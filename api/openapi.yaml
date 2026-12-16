@@ -1,0 +1,421 @@
+openapi: 3.1.0
+info:
+  title: Sentinelle API
+  version: 0.1.0
+  description: |
+    API d'audit et de gouvernance des accès. Toutes les routes exigent un jeton OIDC (Keycloak, realm `sentinelle`),
+    sauf `/actuator/health`. Les erreurs suivent `application/problem+json` (RFC 9457).
+    Le cloisonnement par établissement est vérifié côté serveur sur chaque route contenant `{etab}`.
+servers:
+  - url: /api/v1
+security:
+  - oidc: []
+tags:
+  - name: etablissements
+  - name: ingestion
+  - name: detection
+  - name: alertes
+  - name: consultations
+  - name: administration
+
+paths:
+  /etablissements:
+    get:
+      tags: [etablissements]
+      summary: Établissements visibles par l'utilisateur
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Etablissement' } } } } }
+    post:
+      tags: [etablissements]
+      summary: Créer un établissement (ADMIN_PLATEFORME)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/EtablissementCreation' } } }
+      responses:
+        '201': { description: Créé, content: { application/json: { schema: { $ref: '#/components/schemas/Etablissement' } } } }
+        '409': { $ref: '#/components/responses/Conflit' }
+
+  /etablissements/{etab}/lots:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    get:
+      tags: [ingestion]
+      summary: Historique des lots
+      parameters: [ { $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/Taille' } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PageLots' } } } }
+    post:
+      tags: [ingestion]
+      summary: Déposer un fichier (ADMIN_ETABLISSEMENT). Traitement asynchrone.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [type, fichier]
+              properties:
+                type: { $ref: '#/components/schemas/TypeFichier' }
+                fichier: { type: string, format: binary }
+      responses:
+        '202': { description: Accepté, content: { application/json: { schema: { $ref: '#/components/schemas/Lot' } } } }
+        '409': { $ref: '#/components/responses/Conflit' }
+        '413': { description: Fichier trop volumineux }
+
+  /etablissements/{etab}/lots/{lotId}:
+    parameters: [ { $ref: '#/components/parameters/Etab' }, { name: lotId, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      tags: [ingestion]
+      summary: Détail d'un lot (rejets, rapport de qualité SHACL)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Lot' } } } }
+        '404': { $ref: '#/components/responses/Introuvable' }
+
+  /etablissements/{etab}/executions:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    get:
+      tags: [detection]
+      summary: Historique des exécutions
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Execution' } } } } }
+    post:
+      tags: [detection]
+      summary: Lancer une exécution de détection (ADMIN_ETABLISSEMENT). Une seule à la fois par établissement.
+      responses:
+        '202': { description: Acceptée, content: { application/json: { schema: { $ref: '#/components/schemas/Execution' } } } }
+        '409': { $ref: '#/components/responses/Conflit' }
+
+  /etablissements/{etab}/executions/{executionId}:
+    parameters: [ { $ref: '#/components/parameters/Etab' }, { name: executionId, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      tags: [detection]
+      summary: Détail et rapport d'une exécution
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Execution' } } } }
+
+  /etablissements/{etab}/regles:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    get:
+      tags: [detection]
+      summary: Catalogue des détections et paramètres de l'établissement
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Regle' } } } } }
+
+  /etablissements/{etab}/regles/{code}:
+    parameters: [ { $ref: '#/components/parameters/Etab' }, { $ref: '#/components/parameters/Code' } ]
+    put:
+      tags: [detection]
+      summary: Modifier activation, gravité ou paramètres d'une détection (ADMIN_ETABLISSEMENT)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ParametreRegle' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Regle' } } } }
+        '422': { $ref: '#/components/responses/Invalide' }
+
+  /etablissements/{etab}/alertes:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    get:
+      tags: [alertes]
+      summary: Rechercher les alertes (filtrées selon le rôle, voir docs/07)
+      parameters:
+        - { name: code, in: query, schema: { type: array, items: { type: string, pattern: '^[AB][0-9]{2}$' } }, style: form, explode: true }
+        - { name: volet, in: query, schema: { type: string, enum: [A, B] } }
+        - { name: gravite, in: query, schema: { type: array, items: { $ref: '#/components/schemas/Gravite' } } }
+        - { name: statut, in: query, schema: { type: array, items: { $ref: '#/components/schemas/StatutAlerte' } } }
+        - { name: depuis, in: query, schema: { type: string, format: date-time } }
+        - { name: jusqua, in: query, schema: { type: string, format: date-time } }
+        - { name: personne, in: query, description: personne_id source, schema: { type: string } }
+        - { name: service, in: query, schema: { type: string } }
+        - { name: regrouperParSujet, in: query, schema: { type: boolean, default: false } }
+        - { name: tri, in: query, schema: { type: string, enum: [gravite, horodatage, statut], default: gravite } }
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/Taille' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PageAlertes' } } } }
+
+  /etablissements/{etab}/alertes/export:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    get:
+      tags: [alertes]
+      summary: Export CSV de la recherche (mêmes filtres que la liste)
+      responses:
+        '200': { description: OK, content: { text/csv: { schema: { type: string } } } }
+
+  /alertes/{alerteId}:
+    parameters: [ { $ref: '#/components/parameters/AlerteId' } ]
+    get:
+      tags: [alertes]
+      summary: Détail d'une alerte avec preuve et historique (lecture journalisée)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AlerteDetail' } } } }
+        '403': { $ref: '#/components/responses/Interdit' }
+        '404': { $ref: '#/components/responses/Introuvable' }
+
+  /alertes/{alerteId}/transitions:
+    parameters: [ { $ref: '#/components/parameters/AlerteId' } ]
+    post:
+      tags: [alertes]
+      summary: Appliquer une action du circuit de revue
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Transition' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AlerteDetail' } } } }
+        '403': { $ref: '#/components/responses/Interdit' }
+        '409': { $ref: '#/components/responses/Conflit' }
+        '422': { $ref: '#/components/responses/Invalide' }
+
+  /moi/alertes:
+    get:
+      tags: [alertes]
+      summary: Alertes pour lesquelles une justification est demandée à l'utilisateur (PROFESSIONNEL)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/AlerteProfessionnel' } } } } }
+
+  /moi/alertes/{alerteId}/justification:
+    parameters: [ { $ref: '#/components/parameters/AlerteId' } ]
+    post:
+      tags: [alertes]
+      summary: Répondre à une demande de justification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [texte], properties: { texte: { type: string, minLength: 10, maxLength: 2000 } } }
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Interdit' }
+        '409': { $ref: '#/components/responses/Conflit' }
+
+  /etablissements/{etab}/tableau-de-bord:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    get:
+      tags: [consultations]
+      summary: Indicateurs (EF-CON-01)
+      parameters: [ { name: jours, in: query, schema: { type: integer, default: 30, minimum: 1, maximum: 365 } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TableauDeBord' } } } }
+
+  /etablissements/{etab}/consultations/equipe-soin:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    get:
+      tags: [consultations]
+      summary: C01 Équipe de soin active d'un patient
+      parameters: [ { name: patient, in: query, required: true, schema: { type: string, pattern: '^HX-[A-Za-z0-9-]+$' } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Tableau' } } } }
+
+  /etablissements/{etab}/consultations/politiques:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    get:
+      tags: [consultations]
+      summary: C02 Catégories lisibles par rôle
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Tableau' } } } }
+
+  /etablissements/{etab}/consultations/acces-refuses:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    get:
+      tags: [consultations]
+      summary: C03 Accès refusés et politique appliquée
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Tableau' } } } }
+
+  /etablissements/{etab}/consultations/statistiques:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    get:
+      tags: [consultations]
+      summary: C04 Accès par service et catégorie
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Tableau' } } } }
+
+  /etablissements/{etab}/consultations/piste-audit:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    get:
+      tags: [consultations]
+      summary: C05 Piste d'audit d'un dossier
+      parameters: [ { name: dossier, in: query, required: true, schema: { type: string } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Tableau' } } } }
+
+  /journal-audit:
+    get:
+      tags: [administration]
+      summary: Journal d'audit de l'outil (AUDITEUR, ADMIN_ETABLISSEMENT pour son établissement)
+      parameters:
+        - { name: etab, in: query, schema: { type: string } }
+        - { name: utilisateur, in: query, schema: { type: string } }
+        - { name: depuis, in: query, schema: { type: string, format: date-time } }
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/Taille' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PageJournal' } } } }
+
+  /journal-audit/verification:
+    get:
+      tags: [administration]
+      summary: Recalcule la chaîne de hachage du journal
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { integre: { type: boolean }, entreesVerifiees: { type: integer }, premiereRupture: { type: [integer, 'null'] } } }
+
+components:
+  securitySchemes:
+    oidc:
+      type: openIdConnect
+      openIdConnectUrl: /auth/realms/sentinelle/.well-known/openid-configuration
+
+  parameters:
+    Etab: { name: etab, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9-]{2,40}$' } }
+    Code: { name: code, in: path, required: true, schema: { type: string, pattern: '^[AB][0-9]{2}$' } }
+    AlerteId: { name: alerteId, in: path, required: true, schema: { type: string, format: uuid } }
+    Page: { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+    Taille: { name: taille, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+
+  responses:
+    Conflit: { description: Conflit d'état, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Probleme' } } } }
+    Interdit: { description: Rôle ou établissement non autorisé, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Probleme' } } } }
+    Introuvable: { description: Ressource absente, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Probleme' } } } }
+    Invalide: { description: Données invalides, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Probleme' } } } }
+
+  schemas:
+    Probleme:
+      type: object
+      properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string }, instance: { type: string } }
+    Gravite: { type: string, enum: [CRITIQUE, ELEVEE, MOYENNE, FAIBLE] }
+    StatutAlerte: { type: string, enum: [NOUVELLE, EN_ANALYSE, JUSTIFICATION_DEMANDEE, JUSTIFICATION_RECUE, CLOTUREE] }
+    Qualification: { type: string, enum: [LEGITIME, FAUX_POSITIF, INCIDENT_CONFIRME] }
+    TypeFichier:
+      type: string
+      enum: [SERVICES, CATEGORIES, ROLES, ROLES_INCOMPATIBLES, POLITIQUES, SYSTEMES, PERSONNES, COMPTES, PATIENTS, RELATIONS_SOIN, ACCES, SESSIONS, FHIR_AUDITEVENT]
+    Etablissement:
+      type: object
+      required: [code, nom]
+      properties: { code: { type: string }, nom: { type: string }, fuseau: { type: string }, conservationMois: { type: integer } }
+    EtablissementCreation:
+      type: object
+      required: [code, nom]
+      properties: { code: { type: string, pattern: '^[a-z0-9-]{2,40}$' }, nom: { type: string, maxLength: 200 }, fuseau: { type: string, default: Africa/Dakar }, conservationMois: { type: integer, default: 24 } }
+    Lot:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: '#/components/schemas/TypeFichier' }
+        nomFichier: { type: string }
+        empreinteSha256: { type: string }
+        statut: { type: string, enum: [RECU, EN_COURS, IMPORTE, IMPORTE_AVEC_REJETS, REFUSE, ECHEC] }
+        nbLignes: { type: integer }
+        nbRejets: { type: integer }
+        nbTriplets: { type: integer }
+        rejets: { type: array, items: { type: object, properties: { ligne: { type: integer }, motif: { type: string } } } }
+        rapportQualite: { type: array, items: { type: object, properties: { noeud: { type: string }, chemin: { type: string }, message: { type: string }, severite: { type: string } } } }
+        deposePar: { type: string }
+        recuLe: { type: string, format: date-time }
+        termineLe: { type: [string, 'null'], format: date-time }
+    PageLots:
+      type: object
+      properties: { contenu: { type: array, items: { $ref: '#/components/schemas/Lot' } }, total: { type: integer }, page: { type: integer } }
+    Execution:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        statut: { type: string, enum: [EN_COURS, TERMINEE, ECHEC] }
+        declencheePar: { type: string }
+        debut: { type: string, format: date-time }
+        fin: { type: [string, 'null'], format: date-time }
+        rapport:
+          type: object
+          properties:
+            triplets: { type: integer }
+            dureesMs: { type: object, additionalProperties: { type: integer } }
+            alertesParCode: { type: object, additionalProperties: { type: object, properties: { nouvelles: { type: integer }, existantes: { type: integer } } } }
+            erreur: { type: string }
+    Regle:
+      type: object
+      properties:
+        code: { type: string }
+        volet: { type: string, enum: [A, B] }
+        libelle: { type: string }
+        graviteDefaut: { $ref: '#/components/schemas/Gravite' }
+        gravite: { $ref: '#/components/schemas/Gravite' }
+        actif: { type: boolean }
+        parametres: { type: object, additionalProperties: true }
+        versionRequete: { type: string }
+    ParametreRegle:
+      type: object
+      properties: { actif: { type: boolean }, gravite: { $ref: '#/components/schemas/Gravite' }, parametres: { type: object, additionalProperties: true } }
+    AlerteResume:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        libelle: { type: string }
+        gravite: { $ref: '#/components/schemas/Gravite' }
+        statut: { $ref: '#/components/schemas/StatutAlerte' }
+        sujetType: { type: string, enum: [ACCES, COMPTE, PERSONNE, SESSION] }
+        sujetIdSource: { type: string }
+        personneNom: { type: [string, 'null'] }
+        personneService: { type: [string, 'null'] }
+        horodatageEvenement: { type: [string, 'null'], format: date-time }
+        details: { type: string }
+        assigneeA: { type: [string, 'null'] }
+        autresCodesMemeSujet: { type: array, items: { type: string } }
+    PageAlertes:
+      type: object
+      properties: { contenu: { type: array, items: { $ref: '#/components/schemas/AlerteResume' } }, total: { type: integer }, page: { type: integer } }
+    AlerteDetail:
+      allOf:
+        - $ref: '#/components/schemas/AlerteResume'
+        - type: object
+          properties:
+            qualification: { oneOf: [ { $ref: '#/components/schemas/Qualification' }, { type: 'null' } ] }
+            preuve: { type: object, additionalProperties: true }
+            premiereDetectionLe: { type: string, format: date-time }
+            derniereDetectionLe: { type: string, format: date-time }
+            actionsPossibles: { type: array, items: { $ref: '#/components/schemas/Action' } }
+            evenements:
+              type: array
+              items:
+                type: object
+                properties: { type: { type: string }, acteur: { type: string }, horodatage: { type: string, format: date-time }, contenu: { type: [string, 'null'] }, statutAvant: { type: [string, 'null'] }, statutApres: { type: [string, 'null'] } }
+            version: { type: integer }
+    AlerteProfessionnel:
+      type: object
+      description: Vue restreinte pour la personne concernée, sans preuve technique
+      properties: { id: { type: string, format: uuid }, libelle: { type: string }, horodatageEvenement: { type: string, format: date-time }, details: { type: string }, statut: { $ref: '#/components/schemas/StatutAlerte' }, demandeLe: { type: string, format: date-time }, messageDemande: { type: string } }
+    Action: { type: string, enum: [PRENDRE_EN_CHARGE, DEMANDER_JUSTIFICATION, RELANCER, CLORE, ROUVRIR, COMMENTER, ASSIGNER] }
+    Transition:
+      type: object
+      required: [action, version]
+      properties:
+        action: { $ref: '#/components/schemas/Action' }
+        version: { type: integer, description: Verrou optimiste }
+        commentaire: { type: string, maxLength: 4000 }
+        qualification: { $ref: '#/components/schemas/Qualification' }
+        assignee: { type: string }
+    TableauDeBord:
+      type: object
+      properties:
+        ouvertesParGravite: { type: object, additionalProperties: { type: integer } }
+        ouvertesParVolet: { type: object, additionalProperties: { type: integer } }
+        tendance: { type: array, items: { type: object, properties: { jour: { type: string, format: date }, nouvelles: { type: integer }, cloturees: { type: integer } } } }
+        delaiMedianTraitementHeures: { type: [number, 'null'] }
+        tauxFauxPositifsParCode: { type: object, additionalProperties: { type: number } }
+        derniereExecution: { $ref: '#/components/schemas/Execution' }
+    Tableau:
+      type: object
+      description: Résultat tabulaire d'une consultation SPARQL
+      properties: { colonnes: { type: array, items: { type: string } }, lignes: { type: array, items: { type: array, items: { type: [string, 'null'] } } } }
+    PageJournal:
+      type: object
+      properties:
+        contenu:
+          type: array
+          items:
+            type: object
+            properties: { id: { type: integer }, horodatage: { type: string, format: date-time }, utilisateur: { type: string }, etablissement: { type: [string, 'null'] }, action: { type: string }, ressource: { type: [string, 'null'] }, resultat: { type: string } }
+        total: { type: integer }
+        page: { type: integer }

@@ -1,0 +1,9 @@
+service_id;libelle;rattache_a
+hopital;Hôpital démo Sentinelle (fictif);
+urgences;Service des urgences;hopital
+medecine_interne;Médecine interne;hopital
+psychiatrie;Service de psychiatrie;hopital
+unite_crise;Unité de crise psychiatrique;psychiatrie
+infectiologie;Maladies infectieuses;hopital
+pediatrie;Pédiatrie;hopital
+dsi;Direction des systèmes d'information;hopital

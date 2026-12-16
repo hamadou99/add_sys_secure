@@ -1,0 +1,76 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix hao:  <https://example.org/healthaccessonto#> .
+@prefix ss:   <https://example.org/sentinelle/shapes#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+#################################################################
+#  Formes SHACL de QUALITÉ DES DONNÉES appliquées à chaque lot ingéré.
+#
+#  Rôle différent des détections : une violation ici signale une donnée
+#  source incomplète ou incohérente (problème d'intégration), pas un
+#  comportement suspect. Le lot est importé, la violation est rattachée
+#  au lot (ingestion_lot.rapport_qualite) et affichée à l'administrateur.
+#  Les formes S1 à S5 du cours ne sont PAS chargées ici : leurs cas sont
+#  couverts par les détections B02, B04, B05, B06 et A02.
+#################################################################
+
+ss: a owl:Ontology ; rdfs:label "Sentinelle : formes de qualité des données"@fr ;
+    sh:declare [ sh:prefix "hao" ; sh:namespace "https://example.org/healthaccessonto#"^^xsd:anyURI ] ,
+               [ sh:prefix "prov" ; sh:namespace "http://www.w3.org/ns/prov#"^^xsd:anyURI ] .
+
+# Q1 (S6 du cours) Une demande d'accès est complète : qui, quoi, quand, quelle action, quelle décision.
+ss:DemandeAccesShape a sh:NodeShape ;
+    sh:targetClass hao:DemandeAcces ;
+    sh:property [ sh:path hao:demandeur ;      sh:minCount 1 ; sh:maxCount 1 ; sh:class hao:Personne ;
+                  sh:message "Accès sans demandeur unique identifié."@fr ] ;
+    sh:property [ sh:path hao:cible ;          sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Accès sans ressource cible unique."@fr ] ;
+    sh:property [ sh:path hao:actionDemandee ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Accès sans action."@fr ] ;
+    sh:property [ sh:path hao:dansContexte ;   sh:minCount 1 ; sh:in ( hao:soinNormal hao:urgence ) ;
+                  sh:message "Accès sans contexte valide (NORMAL ou URGENCE)."@fr ] ;
+    sh:property [ sh:path hao:aPourDecision ;  sh:minCount 1 ; sh:in ( hao:accorde hao:refuse ) ;
+                  sh:message "Accès sans décision valide."@fr ] ;
+    sh:property [ sh:path prov:startedAtTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:message "Accès sans horodatage."@fr ] ;
+    sh:property [ sh:path hao:compteUtilise ;  sh:maxCount 1 ; sh:severity sh:Warning ;
+                  sh:message "Plusieurs comptes pour un même accès."@fr ] .
+
+# Q2 Une relation de soin désigne un patient et exactement un porteur : un professionnel OU un service.
+ss:RelationDeSoinShape a sh:NodeShape ;
+    sh:targetClass hao:RelationDeSoin ;
+    sh:property [ sh:path hao:concernePatient ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Relation de soin sans patient unique."@fr ] ;
+    sh:property [ sh:path prov:startedAtTime ; sh:minCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:message "Relation de soin sans date de début."@fr ] ;
+    sh:xone ( [ sh:path hao:concerneProfessionnel ; sh:minCount 1 ]
+              [ sh:path hao:concerneService ; sh:minCount 1 ] ) ;
+    sh:message "Une relation de soin porte soit sur un professionnel, soit sur un service."@fr .
+
+# Q3 Un membre du personnel (toute personne qui occupe un rôle) appartient à un service ; ses rôles sont connus.
+#    Cible : sujets de occupeRole, pas la classe Personne, dont les patients font aussi partie.
+ss:PersonneShape a sh:NodeShape ;
+    sh:targetSubjectsOf hao:occupeRole ;
+    sh:property [ sh:path hao:membreDe ; sh:minCount 1 ; sh:severity sh:Warning ;
+                  sh:message "Personne sans service d'affectation."@fr ] ;
+    sh:property [ sh:path hao:occupeRole ; sh:class hao:Role ;
+                  sh:message "Rôle inconnu du référentiel."@fr ] .
+
+# Q4 Un compte est rattaché à un système (comptes à privilèges) et porte un état.
+ss:CompteShape a sh:NodeShape ;
+    sh:targetClass hao:Compte ;
+    sh:property [ sh:path hao:estActif ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+                  sh:message "Compte sans état actif/inactif."@fr ] .
+
+# Q5 Une session à privilèges a un début, une durée maximale et un compte.
+ss:SessionShape a sh:NodeShape ;
+    sh:targetClass hao:SessionPrivilegiee ;
+    sh:property [ sh:path hao:viaCompte ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Session sans compte."@fr ] ;
+    sh:property [ sh:path prov:startedAtTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:message "Session sans début."@fr ] ;
+    sh:property [ sh:path hao:dureeMaxMinutes ; sh:minCount 1 ;
+                  sh:message "Session sans durée maximale autorisée."@fr ] .

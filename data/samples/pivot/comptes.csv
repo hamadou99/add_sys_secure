@@ -1,0 +1,16 @@
+compte_id;login;systeme_id;proprietaire_id;privilegie;actif;derniere_connexion
+C-001;adiop;dpi;P-MED-01;false;true;2026-11-28T10:00:00Z
+C-002;ofall;dpi;P-MED-02;false;true;2026-11-28T03:00:00Z
+C-003;ksarr;dpi;P-MED-03;false;true;2026-11-27T09:00:00Z
+C-004;indoye;dpi;P-MED-04;false;true;2026-11-27T11:00:00Z
+C-005;mba;dpi;P-MED-05;false;true;2026-11-15T19:00:00Z
+C-006;fsene;dpi;P-INF-01;false;true;2026-11-28T02:00:00Z
+C-007;sgueye;dpi;P-INF-02;false;true;2026-11-26T09:30:00Z
+C-008;acisse;dpi;P-INF-03;false;true;2026-11-25T08:00:00Z
+C-009;nmbaye;dpi;P-INF-04;false;true;2026-06-30T08:00:00Z
+C-010;adm-cdiallo;base_dpi;P-TEC-01;true;true;2026-11-28T08:00:00Z
+C-011;adm-mkane;annuaire;P-TEC-02;true;true;2026-11-28T08:00:00Z
+C-012;svc-sauvegarde;sauvegarde;;true;true;2026-11-28T02:00:00Z
+C-013;root-dpi;base_dpi;;true;true;2026-11-22T14:00:00Z
+C-014;athiam;dpi;P-TEC-03;false;true;2026-11-27T15:00:00Z
+C-015;cdiallo;dpi;P-TEC-01;false;true;2026-11-24T16:00:00Z

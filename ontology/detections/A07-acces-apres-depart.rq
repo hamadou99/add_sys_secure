@@ -1,0 +1,19 @@
+# A07 Accès réalisé après la date de départ de la personne (QC11)
+# Gravité : CRITIQUE.
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  ?sujet hao:demandeur ?personne ;
+         hao:aPourDecision hao:accorde ;
+         prov:startedAtTime ?horodatage .
+  ?personne hao:dateDepart ?depart .
+  FILTER (?horodatage > ?depart)
+  BIND (CONCAT("Accès après le départ de la personne (", STR(?depart), ")") AS ?details)
+}
+ORDER BY ?horodatage

@@ -1,0 +1,22 @@
+# C03 Consultation reprise de QC3 du projet HealthAccessOnto.
+# Exposée par l'API (docs/06-api.md) ; ce n'est pas une détection.
+# QC3 : Quels accès ont été refusés, et selon quelle politique ?
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?demande ?date ?demandeur ?ressource ?action ?politique ?motif
+WHERE {
+  ?demande a hao:AccesRefuse ;
+           prov:startedAtTime ?date ;
+           hao:demandeur/foaf:name ?demandeur ;
+           hao:cible/rdfs:label ?ressource ;
+           hao:actionDemandee/rdfs:label ?action .
+  FILTER (lang(?action) = "fr")
+  OPTIONAL { ?demande hao:politiqueAppliquee/rdfs:label ?politique }
+  OPTIONAL { ?demande hao:justification ?motif }
+}
+ORDER BY ?date

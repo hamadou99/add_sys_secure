@@ -1,0 +1,35 @@
+{
+  "resourceType": "AuditEvent",
+  "id": "A-0006",
+  "meta": { "profile": ["https://profiles.ihe.net/ITI/BALP/StructureDefinition/IHE.BasicAudit.PatientRead"] },
+  "type": { "system": "http://dicom.nema.org/resources/ontology/DCM", "code": "110110", "display": "Patient Record" },
+  "subtype": [ { "system": "http://hl7.org/fhir/restful-interaction", "code": "read" } ],
+  "action": "R",
+  "recorded": "2026-11-18T03:12:00Z",
+  "outcome": "0",
+  "purposeOfEvent": [
+    { "coding": [ { "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason", "code": "ETREAT", "display": "Emergency Treatment" } ] }
+  ],
+  "agent": [
+    {
+      "type": { "coding": [ { "system": "http://dicom.nema.org/resources/ontology/DCM", "code": "110153", "display": "Source Role ID" } ] },
+      "who": { "identifier": { "system": "https://sentinelle.example/personnel", "value": "P-MED-02" } },
+      "altId": "C-002",
+      "requestor": true,
+      "purposeOfUse": [ { "text": "Patiente agitée admise aux urgences : antécédents nécessaires avant sédation." } ],
+      "network": { "address": "PC-URG-01", "type": "1" }
+    }
+  ],
+  "source": {
+    "observer": { "display": "DPI national (exemple)" },
+    "type": [ { "system": "http://terminology.hl7.org/CodeSystem/security-source-type", "code": "4", "display": "Application Server" } ]
+  },
+  "entity": [
+    {
+      "what": { "identifier": { "system": "https://sentinelle.example/patient-pseudo", "value": "HX-0002" } },
+      "type": { "system": "http://terminology.hl7.org/CodeSystem/audit-entity-type", "code": "1", "display": "Person" },
+      "role": { "system": "http://terminology.hl7.org/CodeSystem/object-role", "code": "1", "display": "Patient" },
+      "securityLabel": [ { "system": "https://sentinelle.example/sentinelle/categorie", "code": "donnees_psychiatriques" } ]
+    }
+  ]
+}

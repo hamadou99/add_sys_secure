@@ -1,0 +1,7 @@
+role_id;libelle;type
+role_medecin;rôle médecin;CLINIQUE
+role_infirmier;rôle infirmier;CLINIQUE
+role_sage_femme;rôle sage-femme;CLINIQUE
+role_admin_systeme;rôle administrateur système;TECHNIQUE
+role_auditeur;rôle auditeur;TECHNIQUE
+role_gestion_habilitations;rôle gestion des habilitations;TECHNIQUE

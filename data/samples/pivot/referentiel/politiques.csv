@@ -1,0 +1,8 @@
+politique_id;type;role_id;categorie_id;action;libelle
+POL-01;PERMISSION;role_medecin;donnees_cliniques;read;Les médecins lisent les données cliniques
+POL-02;PERMISSION;role_medecin;donnees_psychiatriques;read;Les médecins lisent les données sensibles de leurs patients
+POL-03;PERMISSION;role_medecin;donnees_vih;read;Les médecins lisent les données sensibles de leurs patients
+POL-04;PERMISSION;role_infirmier;donnees_cliniques;read;Les infirmiers lisent les données cliniques
+POL-05;PERMISSION;role_auditeur;donnees_administratives;read;Les auditeurs lisent les données administratives
+POL-06;INTERDICTION;role_admin_systeme;donnees_cliniques;read;Les administrateurs système ne lisent pas les données de santé
+POL-07;INTERDICTION;role_medecin;donnees_vih;export;Personne n'exporte des données sensibles

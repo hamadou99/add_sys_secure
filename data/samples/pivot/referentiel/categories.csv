@@ -1,0 +1,6 @@
+categorie_id;libelle;niveau_sensibilite;service_id
+donnees_administratives;données administratives;1;
+donnees_cliniques;données cliniques;2;
+donnees_psychiatriques;données psychiatriques;3;psychiatrie
+donnees_vih;données VIH;3;infectiologie
+donnees_genetiques;données génétiques;3;

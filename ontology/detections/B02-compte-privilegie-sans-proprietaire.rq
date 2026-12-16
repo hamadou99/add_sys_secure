@@ -1,0 +1,18 @@
+# B02 Compte à privilèges actif sans propriétaire humain (QC6, forme S1)
+# Gravité : ELEVEE. ?personne est vide par construction.
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  ?sujet rdf:type hao:ComptePrivilegie ;
+         hao:estActif true .
+  FILTER NOT EXISTS { ?sujet hao:proprietaire ?p }
+  OPTIONAL { ?sujet rdfs:label ?lib }
+  BIND (CONCAT("Compte à privilèges « ", COALESCE(STR(?lib), STR(?sujet)),
+               " » sans propriétaire identifié") AS ?details)
+}

@@ -1,0 +1,19 @@
+# B01 Compte encore actif après le départ de son propriétaire (règle R4, QC11)
+# Gravité : ELEVEE. Paramètre : ?dateReference (xsd:dateTime, défaut : maintenant).
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  ?sujet rdf:type hao:CompteAResilier ;
+         hao:proprietaire ?personne .
+  ?personne hao:dateDepart ?horodatage .
+  FILTER (?horodatage <= ?dateReference)
+  OPTIONAL { ?sujet rdfs:label ?lib }
+  BIND (CONCAT("Compte « ", COALESCE(STR(?lib), STR(?sujet)),
+               " » actif alors que son propriétaire est parti") AS ?details)
+}

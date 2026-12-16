@@ -1,0 +1,123 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix hao:  <https://example.org/healthaccessonto#> .
+@prefix hs:   <https://example.org/healthaccessonto/shapes#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+#################################################################
+#  Formes SHACL de HealthAccessOnto
+#
+#  OWL raisonne en monde ouvert : une valeur absente est seulement
+#  inconnue. SHACL valide les données telles qu'elles sont : une
+#  valeur absente est une violation. Ces formes vérifient donc ce que
+#  les axiomes OWL ne peuvent pas détecter.
+#################################################################
+
+hs: a owl:Ontology ;
+    rdfs:label "HealthAccessOnto : formes SHACL"@fr ;
+    sh:declare [ sh:prefix "hao" ; sh:namespace "https://example.org/healthaccessonto#"^^xsd:anyURI ] ,
+               [ sh:prefix "prov" ; sh:namespace "http://www.w3.org/ns/prov#"^^xsd:anyURI ] .
+
+# S1 [QC6] Tout compte à privilèges a exactement un propriétaire humain.
+hs:ComptePrivilegieShape a sh:NodeShape ;
+    sh:targetClass hao:ComptePrivilegie ;
+    sh:property [
+        sh:path hao:proprietaire ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class hao:Personne ;
+        sh:severity sh:Violation ;
+        sh:message "Compte à privilèges sans propriétaire humain identifié (QC6)."@fr
+    ] .
+
+# S2 [QC7] Toute session à privilèges est approuvée.
+hs:SessionApprobationShape a sh:NodeShape ;
+    sh:targetClass hao:SessionPrivilegiee ;
+    sh:property [
+        sh:path hao:approuvePar ;
+        sh:minCount 1 ;
+        sh:class hao:Personne ;
+        sh:message "Session à privilèges sans approbation (QC7)."@fr
+    ] .
+
+# S3 [QC7] L'approbateur n'est pas le propriétaire du compte utilisé (principe des quatre yeux).
+hs:SessionQuatreYeuxShape a sh:NodeShape ;
+    sh:targetClass hao:SessionPrivilegiee ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Session approuvée par le propriétaire du compte lui-même (QC7)."@fr ;
+        sh:prefixes hs: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this hao:viaCompte ?compte ;
+                      hao:approuvePar ?value .
+                ?compte hao:proprietaire ?value .
+            }"""
+    ] .
+
+# S4 [QC7] La durée effective ne dépasse pas la durée maximale autorisée.
+#      Durée calculée en minutes à partir du jour, de l'heure et de la minute :
+#      valable pour une session qui ne change pas de mois (hypothèse documentée).
+hs:SessionDureeShape a sh:NodeShape ;
+    sh:targetClass hao:SessionPrivilegiee ;
+    sh:property [
+        sh:path prov:startedAtTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+        sh:message "Session sans heure de début valide."@fr
+    ] ;
+    sh:property [
+        sh:path hao:dureeMaxMinutes ; sh:minCount 1 ;
+        sh:message "Session sans durée maximale définie."@fr
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Durée de session dépassée : {?duree} min pour {?max} min autorisées (QC7)."@fr ;
+        sh:prefixes hs: ;
+        sh:select """
+            SELECT $this ?duree ?max WHERE {
+                $this prov:startedAtTime ?debut ;
+                      prov:endedAtTime ?fin ;
+                      hao:dureeMaxMinutes ?max .
+                BIND ( (DAY(?fin) - DAY(?debut)) * 1440
+                     + (HOURS(?fin) - HOURS(?debut)) * 60
+                     + (MINUTES(?fin) - MINUTES(?debut)) AS ?duree )
+                FILTER ( ?duree > ?max )
+            }"""
+    ] .
+
+# S5 [QC4] Un accès en contexte d'urgence (break-glass) doit être justifié.
+#      Exprimé sur DemandeAcces : soit le contexte n'est pas l'urgence, soit une justification existe.
+hs:BreakGlassJustificationShape a sh:NodeShape ;
+    sh:targetClass hao:DemandeAcces ;
+    sh:or (
+        [ sh:path hao:dansContexte ; sh:in ( hao:soinNormal ) ]
+        [ sh:path hao:justification ; sh:minCount 1 ; sh:datatype xsd:string ]
+    ) ;
+    sh:message "Accès d'urgence (break-glass) sans justification (QC4)."@fr .
+
+# S6 [QC12] Une demande d'accès est complète pour l'audit (qui, quoi, quand, décision).
+hs:DemandeAccesCompletudeShape a sh:NodeShape ;
+    sh:targetClass hao:DemandeAcces ;
+    sh:property [ sh:path hao:demandeur ;      sh:minCount 1 ; sh:maxCount 1 ; sh:class hao:Personne ;
+                  sh:message "Demande d'accès sans demandeur unique."@fr ] ;
+    sh:property [ sh:path hao:cible ;          sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Demande d'accès sans ressource cible unique."@fr ] ;
+    sh:property [ sh:path hao:actionDemandee ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Demande d'accès sans action."@fr ] ;
+    sh:property [ sh:path hao:aPourDecision ;  sh:minCount 1 ; sh:in ( hao:accorde hao:refuse ) ;
+                  sh:message "Demande d'accès sans décision valide."@fr ] ;
+    sh:property [ sh:path prov:startedAtTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:message "Demande d'accès sans horodatage."@fr ] .
+
+# S7 Identifiant patient présent, unique par patient et au format P + 3 chiffres.
+hs:PatientShape a sh:NodeShape ;
+    sh:targetClass hao:Patient ;
+    sh:property [
+        sh:path hao:identifiantPatient ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^P[0-9]{3}$" ;
+        sh:message "Identifiant patient absent ou mal formé (attendu : P suivi de 3 chiffres)."@fr
+    ] .

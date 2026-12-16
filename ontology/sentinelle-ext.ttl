@@ -1,0 +1,83 @@
+@prefix :        <https://example.org/healthaccessonto#> .
+@prefix hao:     <https://example.org/healthaccessonto#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+
+#################################################################
+#  Extension produit de HealthAccessOnto pour Sentinelle
+#
+#  Ce module ajoute ce dont un outil d'audit réel a besoin et que
+#  l'ontologie du cours ne couvrait pas :
+#   - le compte utilisé lors d'un accès (attribuabilité) ;
+#   - la relation de soin au niveau d'un service (venue, séjour) ;
+#   - les incompatibilités de rôles paramétrables (SoD) ;
+#   - les dates de connexion et d'arrivée ;
+#   - la durée effective d'une session, calculée à l'ingestion.
+#
+#  Même espace de noms que l'ontologie de base : les requêtes du
+#  cours restent valides sans modification.
+#################################################################
+
+<https://example.org/healthaccessonto/sentinelle-ext> a owl:Ontology ;
+    owl:imports <https://example.org/healthaccessonto> ;
+    owl:versionIRI <https://example.org/healthaccessonto/sentinelle-ext/0.1> ;
+    dcterms:title "HealthAccessOnto : extension Sentinelle"@fr ;
+    rdfs:comment "Doit rester dans le profil OWL 2 DL (vérifié par HermiT en CI) et ne pas introduire d'axiome hors OWL 2 RL pour les données (règles appliquées en SPARQL Update)."@fr .
+
+# --- Attribuabilité -------------------------------------------------------
+
+:compteUtilise a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :DemandeAcces ; rdfs:range :Compte ;
+    rdfs:label "compte utilisé"@fr ;
+    rdfs:comment "Compte technique avec lequel l'accès a été réalisé. Permet de relier un accès à une personne via hao:proprietaire."@fr .
+
+:posteTravail a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :DemandeAcces ; rdfs:range xsd:string ;
+    rdfs:label "poste de travail"@fr .
+
+:identifiantSource a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "identifiant dans le système source"@fr ;
+    rdfs:comment "Identifiant d'origine (DPI, annuaire, outil PAM), conservé pour la traçabilité de l'ingestion."@fr .
+
+# --- Relation de soin au niveau du service -------------------------------
+
+:concerneService a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :RelationDeSoin ; rdfs:range :ServiceHospitalier ;
+    rdfs:label "concerne le service"@fr ;
+    rdfs:comment "Relation de soin collective : le patient est pris en charge par un service (venue, séjour). Tout membre du service, ou d'une unité rattachée, est alors considéré en relation de soin pendant la période. Une relation porte soit concerneProfessionnel, soit concerneService."@fr .
+
+# --- Séparation des tâches paramétrable ----------------------------------
+
+:incompatibleAvec a owl:ObjectProperty , owl:SymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :Role ; rdfs:range :Role ;
+    rdfs:label "incompatible avec"@fr ;
+    rdfs:comment "Deux rôles qu'une même personne ne doit pas cumuler. Généralise la règle R3 du cours (administrateur + auditeur) à une matrice configurable par établissement."@fr .
+
+# --- Cycle de vie des identités et des comptes ---------------------------
+
+:dateArrivee a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Personne ; rdfs:range xsd:dateTime ;
+    rdfs:label "date d'arrivée"@fr .
+
+:derniereConnexion a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Compte ; rdfs:range xsd:dateTime ;
+    rdfs:label "dernière connexion"@fr .
+
+# --- Sessions à privilèges -----------------------------------------------
+
+:dureeEffectiveMinutes a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :SessionPrivilegiee ; rdfs:range xsd:integer ;
+    rdfs:label "durée effective (minutes)"@fr ;
+    rdfs:comment "Calculée par l'ingestion (fin - début) en Java. SPARQL 1.1 ne normalise pas la soustraction de xsd:dateTime ; le calcul par jour/heure/minute du cours était faux d'un mois à l'autre."@fr .
+
+# --- Établissement (multi-locataire) -------------------------------------
+
+:etablissement a owl:ObjectProperty ;
+    rdfs:range :Hopital ;
+    rdfs:label "établissement"@fr ;
+    rdfs:comment "Rattache une ressource à l'établissement locataire. Chaque établissement a en outre son propre graphe nommé."@fr .

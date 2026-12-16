@@ -1,0 +1,564 @@
+@prefix :        <https://example.org/healthaccessonto#> .
+@prefix hao:     <https://example.org/healthaccessonto#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix foaf:    <http://xmlns.com/foaf/0.1/> .
+@prefix org:     <http://www.w3.org/ns/org#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix odrl:    <http://www.w3.org/ns/odrl/2/> .
+@prefix pd:      <https://w3id.org/dpv/pd#> .
+
+#################################################################
+#  En-tête de l'ontologie
+#################################################################
+
+<https://example.org/healthaccessonto> a owl:Ontology ;
+    owl:versionIRI <https://example.org/healthaccessonto/0.2> ;
+    owl:versionInfo "0.2 : ajout des règles SWRL R1 à R4" ;
+    dcterms:title "HealthAccessOnto"@fr ;
+    dcterms:description "Ontologie pour le contrôle d'accès fin (RBAC/ABAC), l'accès d'urgence (break-glass) et l'accès à privilèges (PAM) aux données de santé hospitalières."@fr ;
+    dcterms:creator "Papa Hamadou Sall" ;
+    dcterms:created "2026-12-02"^^xsd:date ;
+    rdfs:comment "Les termes externes (FOAF, W3C ORG, PROV-O, ODRL 2.2, DPV) sont réutilisés par déclaration locale (principe MIREOT) plutôt que par owl:imports, afin de garder l'ontologie légère et dans le profil OWL 2 DL."@fr .
+
+#################################################################
+#  Propriétés d'annotation réutilisées
+#################################################################
+
+dcterms:title       a owl:AnnotationProperty .
+dcterms:description a owl:AnnotationProperty .
+dcterms:creator     a owl:AnnotationProperty .
+dcterms:created     a owl:AnnotationProperty .
+skos:closeMatch     a owl:AnnotationProperty .
+skos:definition     a owl:AnnotationProperty .
+
+#################################################################
+#  Termes externes réutilisés (déclarations minimales)
+#################################################################
+
+foaf:Person a owl:Class ; rdfs:label "Person"@en .
+foaf:name   a owl:DatatypeProperty ; rdfs:label "name"@en .
+
+org:Organization           a owl:Class ; rdfs:label "Organization"@en .
+org:OrganizationalUnit     a owl:Class ; rdfs:subClassOf org:Organization ; rdfs:label "Organizational unit"@en .
+org:Role                   a owl:Class ; rdfs:label "Role"@en .
+org:memberOf               a owl:ObjectProperty ; rdfs:label "member of"@en .
+org:transitiveSubOrganizationOf a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:label "transitive sub-organization of"@en .
+
+prov:Activity           a owl:Class ; rdfs:label "Activity"@en .
+prov:wasAssociatedWith  a owl:ObjectProperty ; rdfs:label "was associated with"@en .
+prov:used               a owl:ObjectProperty ; rdfs:label "used"@en .
+prov:startedAtTime      a owl:DatatypeProperty ; rdfs:range xsd:dateTime ; rdfs:label "started at time"@en .
+prov:endedAtTime        a owl:DatatypeProperty ; rdfs:range xsd:dateTime ; rdfs:label "ended at time"@en .
+
+odrl:Rule        a owl:Class ; rdfs:label "Rule"@en .
+odrl:Permission  a owl:Class ; rdfs:subClassOf odrl:Rule ; rdfs:label "Permission"@en .
+odrl:Prohibition a owl:Class ; rdfs:subClassOf odrl:Rule ; rdfs:label "Prohibition"@en .
+odrl:Action      a owl:Class ; rdfs:label "Action"@en .
+odrl:assignee    a owl:ObjectProperty ; rdfs:label "assignee"@en .
+odrl:target      a owl:ObjectProperty ; rdfs:label "target"@en .
+odrl:action      a owl:ObjectProperty ; rdfs:label "action"@en .
+odrl:read        a owl:NamedIndividual , odrl:Action ; rdfs:label "lire"@fr , "read"@en .
+odrl:modify      a owl:NamedIndividual , odrl:Action ; rdfs:label "modifier"@fr , "modify"@en .
+
+#################################################################
+#  Module 1 : acteurs et organisation
+#################################################################
+
+:Personne a owl:Class ;
+    rdfs:subClassOf foaf:Person ;
+    rdfs:label "Personne"@fr ;
+    skos:definition "Être humain intervenant dans le système d'information hospitalier, comme patient ou comme membre du personnel."@fr .
+
+:Patient a owl:Class ;
+    rdfs:subClassOf :Personne ;
+    rdfs:label "Patient"@fr ;
+    rdfs:comment "Non disjointe de Professionnel : un membre du personnel peut aussi être soigné dans l'établissement."@fr .
+
+:Professionnel a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf ( :Personne
+                             [ a owl:Restriction ; owl:onProperty :occupeRole ; owl:someValuesFrom :Role ] ) ] ;
+    rdfs:subClassOf :Personne ;
+    rdfs:label "Professionnel"@fr ;
+    skos:definition "Personne qui occupe au moins un rôle dans l'établissement."@fr .
+
+:Medecin a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf ( :Personne
+                             [ a owl:Restriction ; owl:onProperty :occupeRole ; owl:hasValue :role_medecin ] ) ] ;
+    rdfs:subClassOf :Professionnel ;
+    rdfs:label "Médecin"@fr .
+
+:Infirmier a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf ( :Personne
+                             [ a owl:Restriction ; owl:onProperty :occupeRole ; owl:hasValue :role_infirmier ] ) ] ;
+    rdfs:subClassOf :Professionnel ;
+    rdfs:label "Infirmier"@fr .
+
+:AdminSysteme a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf ( :Personne
+                             [ a owl:Restriction ; owl:onProperty :occupeRole ; owl:hasValue :role_admin_systeme ] ) ] ;
+    rdfs:subClassOf :Professionnel ;
+    rdfs:label "Administrateur système"@fr .
+
+:Auditeur a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf ( :Personne
+                             [ a owl:Restriction ; owl:onProperty :occupeRole ; owl:hasValue :role_auditeur ] ) ] ;
+    rdfs:subClassOf :Professionnel ;
+    rdfs:label "Auditeur"@fr .
+
+:PersonneEnConflitSoD a owl:Class ;
+    rdfs:subClassOf :Professionnel ;
+    rdfs:label "Personne en conflit de séparation des tâches"@fr ;
+    rdfs:comment "Classe alimentée par une règle SWRL : personne cumulant des rôles incompatibles (administration système et audit). Volontairement non modélisée comme disjonction OWL, pour détecter le conflit sans rendre l'ontologie incohérente."@fr .
+
+:Role a owl:Class ;
+    rdfs:subClassOf org:Role ;
+    rdfs:label "Rôle"@fr ;
+    rdfs:comment "Les rôles sont réifiés comme individus ; les permissions sont attachées aux rôles (RBAC)."@fr .
+
+:RoleClinique  a owl:Class ; rdfs:subClassOf :Role ; rdfs:label "Rôle clinique"@fr .
+:RoleTechnique a owl:Class ; rdfs:subClassOf :Role ; rdfs:label "Rôle technique"@fr .
+[] a owl:AllDisjointClasses ; owl:members ( :RoleClinique :RoleTechnique ) .
+
+:Hopital a owl:Class ;
+    rdfs:subClassOf org:Organization ;
+    rdfs:label "Hôpital"@fr .
+
+:ServiceHospitalier a owl:Class ;
+    rdfs:subClassOf org:OrganizationalUnit ;
+    rdfs:label "Service hospitalier"@fr .
+
+:RelationDeSoin a owl:Class ;
+    rdfs:label "Relation de soin"@fr ;
+    skos:definition "Relation datée entre un professionnel et un patient qu'il prend en charge (relation n-aire réifiée)."@fr ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty :concerneProfessionnel ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Professionnel ] ,
+        [ a owl:Restriction ; owl:onProperty :concernePatient ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Patient ] .
+
+#################################################################
+#  Module 2 : données de santé
+#################################################################
+
+:Ressource a owl:Class ;
+    rdfs:label "Ressource"@fr ;
+    skos:definition "Objet protégé auquel une demande d'accès peut porter."@fr .
+
+:DossierPatient a owl:Class ;
+    rdfs:subClassOf :Ressource ,
+        [ a owl:Restriction ; owl:onProperty :dossierDe ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Patient ] ;
+    rdfs:label "Dossier patient"@fr .
+
+:ElementDeDonnees a owl:Class ;
+    rdfs:subClassOf :Ressource ,
+        [ a owl:Restriction ; owl:onProperty :aPourCategorie ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :CategorieDonnees ] ;
+    rdfs:label "Élément de données"@fr ;
+    skos:definition "Entrée d'un dossier patient (note, résultat, compte rendu) relevant d'une seule catégorie de données."@fr .
+
+:SystemeInformatique a owl:Class ;
+    rdfs:subClassOf :Ressource ;
+    rdfs:label "Système informatique"@fr ;
+    skos:definition "Serveur, base de données ou application administrée au moyen de comptes à privilèges."@fr .
+
+[] a owl:AllDisjointClasses ; owl:members ( :DossierPatient :ElementDeDonnees :SystemeInformatique ) .
+
+:CategorieDonnees a owl:Class ;
+    rdfs:label "Catégorie de données"@fr .
+
+:CategorieSensible a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf ( :CategorieDonnees
+                             [ a owl:Restriction ; owl:onProperty :niveauSensibilite ; owl:hasValue "3"^^xsd:integer ] ) ] ;
+    rdfs:subClassOf :CategorieDonnees ;
+    rdfs:label "Catégorie sensible"@fr .
+
+:ElementSensible a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf ( :ElementDeDonnees
+                             [ a owl:Restriction ; owl:onProperty :aPourCategorie ; owl:someValuesFrom :CategorieSensible ] ) ] ;
+    rdfs:subClassOf :ElementDeDonnees ;
+    rdfs:label "Élément sensible"@fr .
+
+#################################################################
+#  Module 3 : politiques et accès
+#################################################################
+
+:Politique a owl:Class ;
+    rdfs:subClassOf odrl:Rule ;
+    rdfs:label "Politique d'accès"@fr .
+
+:Permission   a owl:Class ; rdfs:subClassOf :Politique , odrl:Permission  ; rdfs:label "Permission"@fr .
+:Interdiction a owl:Class ; rdfs:subClassOf :Politique , odrl:Prohibition ; rdfs:label "Interdiction"@fr .
+[] a owl:AllDisjointClasses ; owl:members ( :Permission :Interdiction ) .
+
+:Contexte a owl:Class ;
+    rdfs:label "Contexte d'accès"@fr .
+
+:Decision a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf ( :accorde :refuse ) ] ;
+    rdfs:label "Décision"@fr .
+
+:DemandeAcces a owl:Class ;
+    rdfs:subClassOf prov:Activity ,
+        [ a owl:Restriction ; owl:onProperty :demandeur ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Personne ] ,
+        [ a owl:Restriction ; owl:onProperty :cible ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Ressource ] ,
+        [ a owl:Restriction ; owl:onProperty :actionDemandee ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass odrl:Action ] ,
+        [ a owl:Restriction ; owl:onProperty :aPourDecision ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Decision ] ;
+    rdfs:label "Demande d'accès"@fr ;
+    skos:definition "Tentative d'accès d'une personne à une ressource, enregistrée pour l'audit."@fr .
+
+:AccesBreakGlass a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf ( :DemandeAcces
+                             [ a owl:Restriction ; owl:onProperty :dansContexte ; owl:hasValue :urgence ] ) ] ;
+    rdfs:subClassOf :DemandeAcces ;
+    rdfs:label "Accès d'urgence (break-glass)"@fr .
+
+:AccesRefuse a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf ( :DemandeAcces
+                             [ a owl:Restriction ; owl:onProperty :aPourDecision ; owl:hasValue :refuse ] ) ] ;
+    rdfs:subClassOf :DemandeAcces ;
+    rdfs:label "Accès refusé"@fr .
+
+#################################################################
+#  Module 4 : accès à privilèges (PAM)
+#################################################################
+
+:Compte a owl:Class ;
+    rdfs:label "Compte"@fr .
+
+:ComptePrivilegie a owl:Class ;
+    rdfs:subClassOf :Compte ,
+        [ a owl:Restriction ; owl:onProperty :donneAccesA ; owl:someValuesFrom :SystemeInformatique ] ;
+    rdfs:label "Compte à privilèges"@fr ;
+    rdfs:comment "La présence d'un propriétaire humain est contrôlée par SHACL et non par OWL (hypothèse du monde ouvert)."@fr .
+
+:CompteAResilier a owl:Class ;
+    rdfs:subClassOf :Compte ;
+    rdfs:label "Compte à résilier"@fr ;
+    rdfs:comment "Compte encore actif dont le propriétaire a quitté l'établissement. Classe alimentée par la règle SWRL R4."@fr .
+
+:SessionPrivilegiee a owl:Class ;
+    rdfs:subClassOf prov:Activity ,
+        [ a owl:Restriction ; owl:onProperty :viaCompte ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :ComptePrivilegie ] ;
+    rdfs:label "Session à privilèges"@fr .
+
+#################################################################
+#  Disjonction globale des classes de premier niveau
+#################################################################
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( :Personne :Role :Hopital :ServiceHospitalier :Ressource :CategorieDonnees
+                 :Politique :DemandeAcces :Compte :SessionPrivilegiee :RelationDeSoin :Contexte :Decision ) .
+
+#################################################################
+#  Propriétés objet
+#################################################################
+
+:occupeRole a owl:ObjectProperty ;
+    rdfs:domain :Personne ; rdfs:range :Role ;
+    owl:inverseOf :estOccupePar ;
+    rdfs:label "occupe le rôle"@fr .
+
+:estOccupePar a owl:ObjectProperty ;
+    rdfs:label "est occupé par"@fr .
+
+:membreDe a owl:ObjectProperty ;
+    rdfs:subPropertyOf org:memberOf ;
+    rdfs:domain :Personne ; rdfs:range :ServiceHospitalier ;
+    rdfs:label "membre de"@fr .
+
+:estRattacheA a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:subPropertyOf org:transitiveSubOrganizationOf ;
+    rdfs:domain org:Organization ; rdfs:range org:Organization ;
+    rdfs:label "est rattaché à"@fr .
+
+:dossierDe a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :DossierPatient ; rdfs:range :Patient ;
+    owl:inverseOf :aPourDossier ;
+    rdfs:label "dossier de"@fr .
+
+:aPourDossier a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "a pour dossier"@fr .
+
+:contientElement a owl:ObjectProperty ;
+    rdfs:domain :DossierPatient ; rdfs:range :ElementDeDonnees ;
+    owl:inverseOf :appartientAuDossier ;
+    rdfs:label "contient l'élément"@fr .
+
+:appartientAuDossier a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "appartient au dossier"@fr .
+
+:aPourCategorie a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :ElementDeDonnees ; rdfs:range :CategorieDonnees ;
+    rdfs:label "a pour catégorie"@fr .
+
+:relevantDuService a owl:ObjectProperty ;
+    rdfs:domain :CategorieDonnees ; rdfs:range :ServiceHospitalier ;
+    rdfs:label "relève du service"@fr .
+
+:concerneProfessionnel a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :RelationDeSoin ; rdfs:range :Professionnel ;
+    rdfs:label "concerne le professionnel"@fr .
+
+:concernePatient a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :RelationDeSoin ; rdfs:range :Patient ;
+    rdfs:label "concerne le patient"@fr .
+
+:traite a owl:ObjectProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :Professionnel ; rdfs:range :Patient ;
+    rdfs:label "traite"@fr ;
+    rdfs:comment "Raccourci inféré par règle SWRL à partir d'une relation de soin active. Irréflexive : un professionnel ne se traite pas lui-même."@fr .
+
+:peutLire a owl:ObjectProperty ;
+    rdfs:domain :Personne ; rdfs:range :DossierPatient ;
+    rdfs:label "peut lire"@fr ;
+    rdfs:comment "Droit inféré par règle SWRL."@fr .
+
+:demandeur a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:wasAssociatedWith ;
+    rdfs:domain :DemandeAcces ; rdfs:range :Personne ;
+    rdfs:label "demandeur"@fr .
+
+:cible a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:used ;
+    rdfs:domain :DemandeAcces ; rdfs:range :Ressource ;
+    rdfs:label "cible"@fr .
+
+:actionDemandee a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :DemandeAcces ; rdfs:range odrl:Action ;
+    rdfs:label "action demandée"@fr .
+
+:dansContexte a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :DemandeAcces ; rdfs:range :Contexte ;
+    rdfs:label "dans le contexte"@fr .
+
+:aPourDecision a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :DemandeAcces ; rdfs:range :Decision ;
+    rdfs:label "a pour décision"@fr .
+
+:politiqueAppliquee a owl:ObjectProperty ;
+    rdfs:domain :DemandeAcces ; rdfs:range :Politique ;
+    rdfs:label "politique appliquée"@fr .
+
+:assigneA a owl:ObjectProperty ;
+    rdfs:subPropertyOf odrl:assignee ;
+    rdfs:domain :Politique ; rdfs:range :Role ;
+    rdfs:label "assignée à"@fr .
+
+:porteSur a owl:ObjectProperty ;
+    rdfs:subPropertyOf odrl:target ;
+    rdfs:domain :Politique ; rdfs:range :CategorieDonnees ;
+    rdfs:label "porte sur"@fr .
+
+:autoriseAction a owl:ObjectProperty ;
+    rdfs:subPropertyOf odrl:action ;
+    rdfs:domain :Politique ; rdfs:range odrl:Action ;
+    rdfs:label "concerne l'action"@fr .
+
+:proprietaire a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :Compte ; rdfs:range :Personne ;
+    rdfs:label "propriétaire"@fr .
+
+:donneAccesA a owl:ObjectProperty ;
+    rdfs:domain :ComptePrivilegie ; rdfs:range :SystemeInformatique ;
+    rdfs:label "donne accès à"@fr .
+
+:viaCompte a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :SessionPrivilegiee ; rdfs:range :ComptePrivilegie ;
+    rdfs:label "via le compte"@fr .
+
+:approuvePar a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:wasAssociatedWith ;
+    rdfs:domain :SessionPrivilegiee ; rdfs:range :Personne ;
+    rdfs:label "approuvée par"@fr .
+
+#################################################################
+#  Propriétés de données
+#################################################################
+
+foaf:name rdfs:range xsd:string .
+
+:identifiantPatient a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Patient ; rdfs:range xsd:string ;
+    rdfs:label "identifiant patient"@fr .
+
+:Patient owl:hasKey ( :identifiantPatient ) .
+
+:dateDepart a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :Professionnel ; rdfs:range xsd:dateTime ;
+    rdfs:comment "xsd:dateTime et non xsd:date : xsd:date ne fait pas partie de la table des types de données OWL 2 (refusé par HermiT)."@fr ;
+    rdfs:label "date de départ"@fr .
+
+:niveauSensibilite a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :CategorieDonnees ;
+    rdfs:range [ a rdfs:Datatype ;
+                 owl:onDatatype xsd:integer ;
+                 owl:withRestrictions ( [ xsd:minInclusive 1 ] [ xsd:maxInclusive 3 ] ) ] ;
+    rdfs:label "niveau de sensibilité"@fr ;
+    rdfs:comment "1 = faible, 2 = moyen, 3 = élevé."@fr .
+
+:estActif a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :Compte :RelationDeSoin ) ] ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "est actif"@fr .
+
+:dureeMaxMinutes a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :SessionPrivilegiee ; rdfs:range xsd:positiveInteger ;
+    rdfs:label "durée maximale (minutes)"@fr .
+
+:justification a owl:DatatypeProperty ;
+    rdfs:domain :DemandeAcces ; rdfs:range xsd:string ;
+    rdfs:label "justification"@fr .
+
+#################################################################
+#  Individus de référence (vocabulaire contrôlé)
+#################################################################
+
+# Rôles
+:role_medecin       a owl:NamedIndividual , :RoleClinique  ; rdfs:label "rôle médecin"@fr .
+:role_infirmier     a owl:NamedIndividual , :RoleClinique  ; rdfs:label "rôle infirmier"@fr .
+:role_admin_systeme a owl:NamedIndividual , :RoleTechnique ; rdfs:label "rôle administrateur système"@fr .
+:role_auditeur      a owl:NamedIndividual , :RoleTechnique ; rdfs:label "rôle auditeur"@fr .
+[] a owl:AllDifferent ; owl:distinctMembers ( :role_medecin :role_infirmier :role_admin_systeme :role_auditeur ) .
+
+# Actions (en plus de odrl:read et odrl:modify)
+:exporter    a owl:NamedIndividual , odrl:Action ; rdfs:label "exporter"@fr .
+:administrer a owl:NamedIndividual , odrl:Action ; rdfs:label "administrer"@fr .
+[] a owl:AllDifferent ; owl:distinctMembers ( odrl:read odrl:modify :exporter :administrer ) .
+
+# Contextes
+:soinNormal a owl:NamedIndividual , :Contexte ; rdfs:label "soin normal"@fr .
+:urgence    a owl:NamedIndividual , :Contexte ; rdfs:label "urgence"@fr .
+:soinNormal owl:differentFrom :urgence .
+
+# Décisions
+:accorde a owl:NamedIndividual , :Decision ; rdfs:label "accordé"@fr .
+:refuse  a owl:NamedIndividual , :Decision ; rdfs:label "refusé"@fr .
+:accorde owl:differentFrom :refuse .
+
+# Catégories de données (alignées sur DPV 2.3, extension pd)
+:donnees_administratives a owl:NamedIndividual , :CategorieDonnees ;
+    rdfs:label "données administratives"@fr ; :niveauSensibilite 1 .
+:donnees_cliniques a owl:NamedIndividual , :CategorieDonnees ;
+    rdfs:label "données cliniques"@fr ; :niveauSensibilite 2 ; skos:closeMatch pd:HealthRecord .
+:donnees_psychiatriques a owl:NamedIndividual , :CategorieDonnees ;
+    rdfs:label "données psychiatriques"@fr ; :niveauSensibilite 3 ; skos:closeMatch pd:MentalHealth .
+:donnees_genetiques a owl:NamedIndividual , :CategorieDonnees ;
+    rdfs:label "données génétiques"@fr ; :niveauSensibilite 3 ; skos:closeMatch pd:Genetic .
+:donnees_vih a owl:NamedIndividual , :CategorieDonnees ;
+    rdfs:label "données VIH"@fr ; :niveauSensibilite 3 ; skos:closeMatch pd:MedicalHealth ;
+    rdfs:comment "DPV n'a pas de terme propre au VIH : alignement approché sur pd:MedicalHealth."@fr .
+[] a owl:AllDifferent ; owl:distinctMembers ( :donnees_administratives :donnees_cliniques :donnees_psychiatriques :donnees_genetiques :donnees_vih ) .
+
+
+#################################################################
+#  Règles SWRL (générées au format RDF standard, lisibles dans
+#  l'onglet SWRLTab de Protégé)
+#
+#  R1  RelationDeSoin(?r) ∧ concerneProfessionnel(?r,?p) ∧ concernePatient(?r,?x)
+#      ∧ estActif(?r,true) → traite(?p,?x)                                    [QC8]
+#  R2  occupeRole(?p,?role) ∧ RoleClinique(?role) ∧ traite(?p,?x)
+#      ∧ aPourDossier(?x,?d) → peutLire(?p,?d)                                [QC8]
+#  R3  occupeRole(?p,role_admin_systeme) ∧ occupeRole(?p,role_auditeur)
+#      → PersonneEnConflitSoD(?p)                                             [QC9]
+#  R4  dateDepart(?p,?date) ∧ proprietaire(?c,?p) ∧ estActif(?c,true)
+#      → CompteAResilier(?c)                                                  [QC11]
+#################################################################
+
+@prefix hao: <https://example.org/healthaccessonto#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix swrl: <http://www.w3.org/2003/11/swrl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:swrl#date> a swrl:Variable .
+
+<urn:swrl#d> a swrl:Variable .
+
+<urn:swrl#role> a swrl:Variable .
+
+<urn:swrl#c> a swrl:Variable .
+
+<urn:swrl#r> a swrl:Variable .
+
+<urn:swrl#x> a swrl:Variable .
+
+<urn:swrl#p> a swrl:Variable .
+
+[] a swrl:Imp ;
+    rdfs:label "R4 - personne partie + compte actif => compte a resilier"^^xsd:string ;
+    swrl:body ( [ a swrl:DatavaluedPropertyAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:argument2 <urn:swrl#date> ;
+                swrl:propertyPredicate hao:dateDepart ] [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#c> ;
+                swrl:argument2 <urn:swrl#p> ;
+                swrl:propertyPredicate hao:proprietaire ] [ a swrl:DatavaluedPropertyAtom ;
+                swrl:argument1 <urn:swrl#c> ;
+                swrl:argument2 true ;
+                swrl:propertyPredicate hao:estActif ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#c> ;
+                swrl:classPredicate hao:CompteAResilier ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R2 - role clinique + traite => peutLire le dossier"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:argument2 <urn:swrl#role> ;
+                swrl:propertyPredicate hao:occupeRole ] [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#role> ;
+                swrl:classPredicate hao:RoleClinique ] [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:argument2 <urn:swrl#x> ;
+                swrl:propertyPredicate hao:traite ] [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#x> ;
+                swrl:argument2 <urn:swrl#d> ;
+                swrl:propertyPredicate hao:aPourDossier ] ) ;
+    swrl:head ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:argument2 <urn:swrl#d> ;
+                swrl:propertyPredicate hao:peutLire ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R3 - cumul admin systeme + auditeur => conflit SoD"^^xsd:string ;
+    swrl:body ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:argument2 hao:role_admin_systeme ;
+                swrl:propertyPredicate hao:occupeRole ] [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:argument2 hao:role_auditeur ;
+                swrl:propertyPredicate hao:occupeRole ] ) ;
+    swrl:head ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:classPredicate hao:PersonneEnConflitSoD ] ) .
+
+[] a swrl:Imp ;
+    rdfs:label "R1 - relation de soin active => traite"^^xsd:string ;
+    swrl:body ( [ a swrl:ClassAtom ;
+                swrl:argument1 <urn:swrl#r> ;
+                swrl:classPredicate hao:RelationDeSoin ] [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#r> ;
+                swrl:argument2 <urn:swrl#p> ;
+                swrl:propertyPredicate hao:concerneProfessionnel ] [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#r> ;
+                swrl:argument2 <urn:swrl#x> ;
+                swrl:propertyPredicate hao:concernePatient ] [ a swrl:DatavaluedPropertyAtom ;
+                swrl:argument1 <urn:swrl#r> ;
+                swrl:argument2 true ;
+                swrl:propertyPredicate hao:estActif ] ) ;
+    swrl:head ( [ a swrl:IndividualPropertyAtom ;
+                swrl:argument1 <urn:swrl#p> ;
+                swrl:argument2 <urn:swrl#x> ;
+                swrl:propertyPredicate hao:traite ] ) .
+

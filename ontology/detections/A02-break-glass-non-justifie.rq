@@ -1,0 +1,19 @@
+# A02 Accès d'urgence (break-glass) non justifié (QC4, forme S5)
+# Gravité : ELEVEE.
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  ?sujet hao:dansContexte hao:urgence ;
+         hao:aPourDecision hao:accorde ;
+         hao:demandeur ?personne ;
+         prov:startedAtTime ?horodatage .
+  FILTER NOT EXISTS { ?sujet hao:justification ?j . FILTER (STRLEN(STR(?j)) > 0) }
+  BIND ("Accès d'urgence accordé sans justification" AS ?details)
+}
+ORDER BY ?horodatage

@@ -1,0 +1,19 @@
+# B05 Session approuvée par le titulaire du compte (principe des quatre yeux, QC7, forme S3)
+# Gravité : ELEVEE.
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  ?sujet rdf:type hao:SessionPrivilegiee ;
+         hao:viaCompte ?c ;
+         hao:approuvePar ?personne ;
+         prov:startedAtTime ?horodatage .
+  ?c hao:proprietaire ?personne .
+  BIND ("Session approuvée par le titulaire du compte lui-même" AS ?details)
+}
+ORDER BY ?horodatage

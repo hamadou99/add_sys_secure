@@ -1,0 +1,42 @@
+name: CI
+on:
+  push: { branches: [ main ] }
+  pull_request:
+
+jobs:
+  oracle:
+    name: Oracle sémantique (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install rdflib pyshacl
+      - run: python tools/verifier_reference.py
+
+  java:
+    name: Build et tests Java
+    needs: oracle
+    runs-on: ubuntu-latest
+    if: hashFiles('pom.xml') != ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install rdflib pyshacl
+      - run: ./mvnw -B verify
+
+  frontend:
+    name: Interface
+    runs-on: ubuntu-latest
+    if: hashFiles('frontend/package.json') != ''
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm test -- --run
+      - run: npm run build

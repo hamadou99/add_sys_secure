@@ -1,0 +1,54 @@
+# Pile locale de développement et de démonstration.
+# La version de production (TLS, sauvegardes, images figées) est livrée au lot 8.
+name: sentinelle
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sentinelle}
+      POSTGRES_USER: ${POSTGRES_USER:-sentinelle}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sentinelle}" ]
+      interval: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: [ "start-dev", "--import-realm", "--http-relative-path=/auth" ]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?définir KEYCLOAK_ADMIN_PASSWORD dans .env}
+    volumes: [ "./keycloak:/opt/keycloak/data/import:ro" ]   # realm-sentinelle.json produit au lot 5 (L5.1)
+    ports: [ "8180:8080" ]
+
+  application:
+    build: { context: .., dockerfile: sentinelle-application/Dockerfile }   # Dockerfile produit au lot 0
+    depends_on:
+      postgres: { condition: service_healthy }
+      keycloak: { condition: service_started }
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-sentinelle}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-sentinelle}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/auth/realms/sentinelle
+      SENTINELLE_CLE_MAITRE: ${SENTINELLE_CLE_MAITRE:?définir SENTINELLE_CLE_MAITRE dans .env}
+      SENTINELLE_IRI_BASE: ${SENTINELLE_IRI_BASE:-https://sentinelle.example/id/}
+      SENTINELLE_DETECTION_CRON: ${SENTINELLE_DETECTION_CRON:-0 5 * * * *}
+      SENTINELLE_TDB2_REPERTOIRE: /var/lib/sentinelle/tdb2
+      SENTINELLE_LOTS_REPERTOIRE: /var/lib/sentinelle/lots
+    volumes: [ "tdb2:/var/lib/sentinelle/tdb2", "lots:/var/lib/sentinelle/lots" ]
+    ports: [ "8080:8080" ]
+
+  frontend:
+    build: { context: ../frontend }   # produit au lot 6
+    depends_on: [ application ]
+    ports: [ "3000:80" ]
+    profiles: [ "ui" ]
+
+volumes:
+  pgdata: {}
+  tdb2: {}
+  lots: {}

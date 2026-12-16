@@ -1,0 +1,19 @@
+# B04 Session à privilèges sans approbation (QC7, forme S2)
+# Gravité : ELEVEE.
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  ?sujet rdf:type hao:SessionPrivilegiee ;
+         hao:viaCompte ?c ;
+         prov:startedAtTime ?horodatage .
+  FILTER NOT EXISTS { ?sujet hao:approuvePar ?a }
+  OPTIONAL { ?c hao:proprietaire ?personne }
+  BIND ("Session à privilèges ouverte sans approbation" AS ?details)
+}
+ORDER BY ?horodatage

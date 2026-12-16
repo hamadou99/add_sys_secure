@@ -1,0 +1,19 @@
+# B03 Cumul de rôles incompatibles (règle R3 généralisée, QC9)
+# Gravité : ELEVEE.
+PREFIX hao:  <https://example.org/healthaccessonto#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?sujet ?personne ?horodatage ?details
+WHERE {
+  ?personne rdf:type hao:PersonneEnConflitSoD ;
+            hao:occupeRole ?r1 , ?r2 .
+  ?r1 hao:incompatibleAvec ?r2 .
+  FILTER (STR(?r1) < STR(?r2))
+  ?r1 rdfs:label ?l1 . ?r2 rdfs:label ?l2 .
+  BIND (?personne AS ?sujet)
+  BIND (CONCAT("Cumul de rôles incompatibles : ", STR(?l1), " + ", STR(?l2)) AS ?details)
+}

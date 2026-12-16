@@ -1,0 +1,4 @@
+@prefix hao:  <https://example.org/healthaccessonto#> .
+# Matrice de séparation des tâches de référence (règle R3 du cours).
+# En production, chaque établissement fournit la sienne (docs/04-modele-donnees.md, fichier roles_incompatibles.csv).
+hao:role_admin_systeme hao:incompatibleAvec hao:role_auditeur .
