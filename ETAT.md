@@ -2,8 +2,8 @@
 
 Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 
-**Lot en cours** : Lot 1 — Moteur sémantique (réalisé, en revue) ; prochain : Lot 2 — Ingestion
-**Dernière mise à jour** : 2026-12-16 (lot 1 réalisé, PR ouverte)
+**Lot en cours** : Lot 2 — Ingestion (réalisé, en revue) ; prochain : Lot 3 — Application
+**Dernière mise à jour** : 2026-12-16 (lot 2 réalisé, PR ouverte)
 
 ## Déjà fait avant le lot 0
 
@@ -33,7 +33,15 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 - **CA du lot 1** : couverture des lignes du module 98 % (seuil JaCoCo 80 % posé dans le module) ; `GoldenDatasetTest` vert ; HermiT confirme la cohérence ; absence de Spring imposée par une règle `bannedDependencies` de l'enforcer ; oracle conforme ; `./mvnw verify` vert.
 
 ## Lot 2 — Ingestion
-- [ ] L2.1 · [ ] L2.2 · [ ] L2.3 · [ ] L2.4 · [ ] L2.5 · [ ] L2.6 · [ ] L2.7 · [ ] L2.8
+- [x] L2.1 Lecteurs CSV en flux — 2026-12-16. `LecteurPivot` (Commons CSV 1.14) ; `TypeFichier` (12 fichiers dans l'ordre de dépôt, colonnes, obligatoires, mode de stockage) ; un `record` par fichier dans `LignePivot`. Fichier refusé en entier si colonne inconnue, manquante, en double, de nom de patient, ou contenu non UTF-8 (`LecteurPivotTest`).
+- [x] L2.2 Validation ligne à ligne — 2026-12-16. `ValidateurLignes` : obligatoires, horodatage UTC `Z`, listes, entiers, booléens, références connues dans le graphe, `fin < debut`, relation professionnel XOR service, nombre de champs, patient sans dossier ; motifs en français. `IngesteurPivot` : seuil de rejet paramétrable (défaut 5 %), statuts `IMPORTE`, `IMPORTE_AVEC_REJETS`, `REFUSE` (`IngesteurPivotTest`).
+- [x] L2.3 `Pseudonymiseur` — 2026-12-16. HMAC-SHA256 tronqué à 16 hex, préfixe `HX-`, identité pour `HX-…`, clé ≥ 32 octets ; appliqué à toutes les colonnes `patient_pseudo`. Script `tools/pseudonymiser.py` (clé dans `SENTINELLE_CLE_PSEUDO`, refuse les colonnes de nom de patient).
+- [x] L2.4 `PivotRdfMapper` — 2026-12-16. IRI déterministes et encodées (`IriPivot`) ; patient et dossier résolus dans le graphe existant (`ContexteIngestion`) ; durée des sessions par `DureeSessionEnricher` ; `IngesteurPivot.stocker` : référentiels en remplacement, événements en ajout.
+- [x] L2.5 `MappingIsomorphismTest` — 2026-12-16. Ingestion Java fichier par fichier de `data/samples/pivot` isomorphe au Turtle du script Python, versionné dans `sentinelle-ingestion/src/test/resources/reference/echantillon-demo.ttl` ; profil Maven `regenerer-reference` (exec → `python3`) ; l'oracle signale un fichier périmé. Réimport idempotent.
+- [x] L2.6 `FhirAuditEventAdapter` — 2026-12-16. Jackson simple ; `Bundle`, `AuditEvent` seul ou NDJSON ; `auditevent-A-0006.json` donne exactement la ligne `A-0006` ; événement inexploitable écarté avec avertissement ; catégorie par défaut avec avertissement.
+- [x] L2.7 `GoldenSampleTest` — 2026-12-16. Pivot → RDF (Java) → règles → 15 détections : sujets identiques à l'oracle (`seuil` = 5) ; SHACL conforme ; S-002 = 330 min.
+- [x] L2.8 Vecteurs partagés — 2026-12-16. `tools/vecteurs_pseudonymisation.json` (9 vecteurs, dont accents, NFD, espaces, `HX-…`, vide ; règle des colonnes de nom de patient), vérifiés par `PseudonymiseurTest` et par l'oracle (`pseudonymiser.py --verifier`).
+- **CA du lot 2** : isomorphisme Java/Python vert ; FHIR → pivot exact ; `GoldenSampleTest` vert ; fichier avec `nom_patient` refusé ; couverture des lignes du module 97,8 % (seuil JaCoCo 80 % posé dans le module) ; oracle conforme ; `./mvnw verify` vert.
 
 ## Lot 3 — Application
 - [ ] L3.1 · [ ] L3.2 · [ ] L3.3 · [ ] L3.4 · [ ] L3.5 · [ ] L3.6 · [ ] L3.7 · [ ] L3.8 · [ ] L3.9
@@ -63,7 +71,6 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 | 2026-12-16 | L0.3 | Commande Compose : `docker compose --env-file .env -f deploy/docker-compose.yml up -d` (CLAUDE.md §6 mis à jour). | Sans `--env-file`, Compose cherche `.env` dans `deploy/`, pas à la racine où se trouve `.env.example`. |
 | 2026-12-16 | L0.4 | Ajout d'un job CI « Docker Compose et image » (`compose config` + `docker build`). | Vérifie L0.3 et le Dockerfile à chaque PR ; le démarrage complet reste un test manuel. |
 | 2026-12-16 | L0.5 | `spring-boot-starter-jdbc` seulement (pas JPA ni Flyway) ; pas de Spring Security. | JPA/Flyway arrivent au lot 3 (L3.1), la sécurité au lot 5 ; le lot 0 ne demande que la connexion PostgreSQL. |
-
 | 2026-12-16 | L1.1 | commons-lang3 3.19.0 et commons-codec 1.19.0 déclarés dans le POM parent. | Le BOM Spring Boot 3.5 impose 3.17 / 1.18, trop anciens pour Jena 5.6 (`NoClassDefFoundError: org/apache/commons/lang3/Strings`). |
 | 2026-12-16 | L1.1 | Libellé d'une consultation = texte de sa première ligne après le code ; paramètres d'une détection ou consultation = variables citées sur les lignes d'en-tête « Paramètre ». | Les en-têtes des consultations n'ont pas de contrat écrit ; on lit ce qui existe sans modifier `ontology/`. |
 | 2026-12-16 | L1.6 | `ValidateurQualite` applique `shapes/sentinelle-shapes.ttl` seulement ; `healthaccessonto-shapes.ttl` (S1–S6 du cours) est chargé mais pas appliqué. | Le fichier de formes le dit : S1–S5 sont couvertes par les détections. Même choix que l'oracle. |
@@ -71,9 +78,20 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 | 2026-12-16 | L1.7 | `remplacerSujets` ne remplace que les sujets IRI ; les nœuds anonymes d'un référentiel sont ajoutés. | Un nœud anonyme n'a pas d'identité stable entre deux lots. |
 | 2026-12-16 | L1.8 | `DureeSessionEnricher` est dans `sentinelle-semantique` (paquet `sn.sentinelle.semantique`), pas dans l'ingestion comme l'indique `docs/03` §2. | Demandé par L1.8 ; l'ingestion en dépend déjà. |
 | 2026-12-16 | L1.8 | Jeu « cours » : dates de paramètres sans fuseau (`2026-12-01T00:00:00`), comme l'oracle ; `docs/05` §5 indique `Z`. | Les dates du jeu du cours n'ont pas de fuseau ; comparer une date avec et sans fuseau est indéterminé en XSD. L'oracle fait foi. Un `xsd:dateTime` sans fuseau est lu en UTC côté Java. |
+| 2026-12-16 | L2.4 | `personnes.csv` avec `patient_pseudo` écrit aussi `a hao:Patient` et `hao:identifiantPatient` sur la personne (Python et Java). | L'ingestion est fichier par fichier : sans ce triplet, `patients.csv` (déposé après) ne retrouve pas la personne, et le remplacement des personnes effacerait le lien A04. Graphe de l'échantillon inchangé (les deux agents ont une ligne dans `patients.csv`). |
+| 2026-12-16 | L2.4 | Encodage des identifiants dans les IRI ajouté au script Python (`encoder()`), même règle en Java (`IriPivot`). | `docs/04` §3 l'exige, le script ne le faisait pas (une espace donnait une IRI invalide). Sans effet sur l'échantillon. |
+| 2026-12-16 | L2.5 | Horodatages écrits avec le texte du pivot (`Z`) : `Literal(..., normalize=False)` dans le script. | rdflib réécrivait `Z` en `+00:00` ; même valeur XSD, mais l'isomorphisme compare les formes lexicales. Oracle toujours conforme. |
+| 2026-12-16 | L2.5 | Turtle de référence versionné (et non généré en CI dans `target/`) ; l'oracle vérifie qu'il est à jour. | `./mvnw verify` reste possible sans Python ; un mapping Python modifié sans régénération fait échouer l'oracle. |
+| 2026-12-16 | L2.1 | En-têtes : mêmes noms que la spécification, dans n'importe quel ordre ; un BOM UTF-8 est toléré. | « En-têtes exacts » lu comme « ni colonne en plus, ni en moins » ; l'ordre n'a pas d'effet sur le mapping. |
+| 2026-12-16 | L2.2 | Le taux de rejet refuse le lot s'il est strictement supérieur au seuil (5 % accepté). | EF-ING-03 : « importé si le taux de rejet est ≤ 5 % ». |
+| 2026-12-16 | L2.3 | Pseudonyme en hexadécimal minuscule ; identifiant débarrassé des blancs et normalisé NFC avant le HMAC. | Non précisé par ADR-004 ; fixé par les vecteurs partagés. |
+| 2026-12-16 | L2.4 | `roles_incompatibles.csv` et `patients.csv` sont ajoutés, pas remplacés. | Leurs triplets portent sur des sujets décrits par d'autres fichiers (rôles, personnes) : un remplacement effacerait ces derniers. |
+| 2026-12-16 | L2.6 | Action FHIR `D` (suppression) ou inconnue : événement écarté avec avertissement. | `docs/04` §5 ne donne pas d'équivalent pivot. |
+| 2026-12-16 | L2.2 | La validation SHACL du lot (EF-ING-06) et l'historisation (EF-ING-08) sont laissées au lot 3 (`IngestionService`, L3.4). | Le lot 2 ne les demande pas ; `ValidateurQualite` (lot 1) est prêt, `GoldenSampleTest` l'exerce. |
 
 ## Écarts et problèmes ouverts
 - Keycloak n'a pas été démarré lors de la vérification locale de `docker compose up` (image `quay.io` inaccessible depuis l'environnement de travail) ; l'application ne dépend pas encore de Keycloak.
+- Réimporter `roles.csv` remplace les sujets « rôle » et efface donc les incompatibilités déjà chargées : il faut redéposer `roles_incompatibles.csv` ensuite (ordre de dépôt du lot 3). Une suppression d'incompatibilité n'est pas possible par dépôt (mode ajout).
 - Licence : le README parle de code propriétaire alors que `LICENSE` est la GPL-3.0. Question ouverte avec le porteur du projet, non traitée ici.
 
 ## Idées pour plus tard
