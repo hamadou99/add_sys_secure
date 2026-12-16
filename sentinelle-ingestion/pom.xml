@@ -18,5 +18,81 @@
       <groupId>sn.sentinelle</groupId>
       <artifactId>sentinelle-semantique</artifactId>
     </dependency>
+    <!-- L2.1 : lecteur CSV en flux (déjà tiré par Jena, déclaré explicitement) -->
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-csv</artifactId>
+    </dependency>
+    <!-- L2.6 : lecture des AuditEvent FHIR en JSON simple (version gérée par le BOM Spring Boot) -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
   </dependencies>
+
+  <build>
+    <plugins>
+      <!-- CA du lot 2 : couverture des lignes du module >= 80 % -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>seuil-couverture</id>
+            <phase>verify</phase>
+            <goals><goal>check</goal></goals>
+            <configuration>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.80</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- L2.5 : régénère le Turtle de référence de MappingIsomorphismTest avec le script Python
+         (python3, rdflib). L'oracle (tools/verifier_reference.py) signale un fichier périmé.
+         ./mvnw -pl sentinelle-ingestion -am -Pregenerer-reference generate-test-resources -->
+    <profile>
+      <id>regenerer-reference</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>${exec-maven-plugin.version}</version>
+            <executions>
+              <execution>
+                <id>turtle-reference-echantillon</id>
+                <phase>generate-test-resources</phase>
+                <goals><goal>exec</goal></goals>
+                <configuration>
+                  <executable>python3</executable>
+                  <workingDirectory>${project.basedir}/..</workingDirectory>
+                  <arguments>
+                    <argument>tools/pivot_vers_rdf.py</argument>
+                    <argument>data/samples/pivot</argument>
+                    <argument>demo</argument>
+                  </arguments>
+                  <outputFile>${project.basedir}/src/test/resources/reference/echantillon-demo.ttl</outputFile>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
