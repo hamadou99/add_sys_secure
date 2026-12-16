@@ -15,8 +15,11 @@ from rdflib.namespace import XSD
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pivot_vers_rdf import convertir  # noqa: E402
+import pseudonymiser  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
+# Graphe de référence du mapping, versionné pour MappingIsomorphismTest (Java, L2.5).
+TURTLE_REFERENCE = RACINE / "sentinelle-ingestion/src/test/resources/reference/echantillon-demo.ttl"
 HAO = Namespace("https://example.org/healthaccessonto#")
 PROV = Namespace("http://www.w3.org/ns/prov#")
 
@@ -132,6 +135,20 @@ def verifier_consultations_et_qualite(g: Graph) -> int:
     return erreurs + (not conforme) + (not rejet)
 
 
+def verifier_artefacts_ingestion(donnees: Graph) -> int:
+    """Le Turtle versionné pour le test Java est à jour ; les vecteurs de pseudonymisation passent."""
+    from rdflib.compare import isomorphic
+    print("\n=== Artefacts partagés avec le Java (lot 2)")
+    # Les deux graphes passent par le même analyseur Turtle (rdflib normalise les dates à la lecture).
+    a_jour = isomorphic(Graph().parse(TURTLE_REFERENCE),
+                        Graph().parse(data=donnees.serialize(format="turtle"), format="turtle"))
+    print(f"{'OK ' if a_jour else 'ERR'} {TURTLE_REFERENCE.relative_to(RACINE)} isomorphe au mapping"
+          + ("" if a_jour else " : régénérer avec ./mvnw -pl sentinelle-ingestion -am -Pregenerer-reference "
+                                "generate-test-resources"))
+    vecteurs = pseudonymiser.verifier()
+    return (not a_jour) + vecteurs
+
+
 def main() -> int:
     erreurs = 0
     g = preparer(charger_cours())
@@ -140,7 +157,9 @@ def main() -> int:
     print(f"R1 traite = {traite} (attendu 7) ; R2 peutLire = {peut_lire} (attendu 7)")
     erreurs += (traite != 7) + (peut_lire != 7)
     erreurs += verifier("cours", g)
-    ech = preparer(convertir(RACINE / "data/samples/pivot", "demo"))
+    donnees_ech = convertir(RACINE / "data/samples/pivot", "demo")
+    erreurs += verifier_artefacts_ingestion(donnees_ech)
+    ech = preparer(donnees_ech)
     erreurs += verifier("echantillon", ech)
     erreurs += verifier_consultations_et_qualite(ech)
     print("\nRésultat :", "conforme" if erreurs == 0 else f"{erreurs} écart(s)")

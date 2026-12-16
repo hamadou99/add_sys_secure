@@ -55,7 +55,7 @@ Base par établissement : `https://sentinelle.example/id/{etab}/` (la base réel
 | dossier, élément | `{base}dossier/{id}`, `{base}element/{dossier_id}-{categorie_id}` |
 | accès, relation, session | `{base}acces/{id}`, `{base}relation/{id}`, `{base}session/{id}` |
 
-Les IRI sont déterministes : réimporter une ligne réécrit les mêmes triplets (EF-ING-04). Les identifiants sont encodés pour IRI (RFC 3987) ; les tests couvrent les caractères accentués et les espaces.
+Les IRI sont déterministes : réimporter une ligne réécrit les mêmes triplets (EF-ING-04). Les identifiants sont encodés pour IRI (RFC 3987) : normalisation NFC, lettres et chiffres ASCII, `- . _ ~` et caractères non ASCII autorisés (accents) gardés tels quels, tout le reste encodé en `%XX` UTF-8 majuscule (`Unité de crise` → `Unité%20de%20crise`). Même règle dans `encoder()` (`tools/pivot_vers_rdf.py`) et `IriPivot` (Java) ; les tests couvrent les caractères accentués et les espaces.
 
 ## 4. Mapping pivot → RDF (résumé)
 
@@ -65,12 +65,14 @@ Les IRI sont déterministes : réimporter une ligne réécrit les mêmes triplet
 | catégorie | `hao:CategorieDonnees`, `hao:niveauSensibilite` (xsd:integer), `hao:relevantDuService` |
 | rôle | `hao:RoleClinique` / `hao:RoleTechnique` ; `hao:incompatibleAvec` |
 | politique | `hao:Permission` / `hao:Interdiction`, `hao:assigneA`, `hao:porteSur`, `hao:autoriseAction` |
-| personne | `hao:Personne`, `foaf:name`, `hao:membreDe`, `hao:occupeRole`, `hao:dateArrivee`, `hao:dateDepart`, `hao:identifiantSource` |
+| personne | `hao:Personne`, `foaf:name`, `hao:membreDe`, `hao:occupeRole`, `hao:dateArrivee`, `hao:dateDepart`, `hao:identifiantSource` ; si `patient_pseudo` est renseigné : `a hao:Patient` et `hao:identifiantPatient` (lien A04 disponible dès `personnes.csv`) |
 | patient / dossier | `hao:Patient`, `hao:identifiantPatient` (= pseudo) ; `hao:DossierPatient`, `hao:dossierDe` |
 | relation de soin | `hao:RelationDeSoin`, `hao:concernePatient`, `hao:concerneProfessionnel` **ou** `hao:concerneService`, `prov:startedAtTime`, `prov:endedAtTime`, `hao:estActif` (= pas de fin, pour la règle R1 du cours) |
 | compte | `hao:Compte` / `hao:ComptePrivilegie`, `rdfs:label` (login), `hao:estActif`, `hao:proprietaire`, `hao:donneAccesA`, `hao:derniereConnexion` |
 | session | `hao:SessionPrivilegiee`, `hao:viaCompte`, `prov:startedAtTime`, `prov:endedAtTime`, `hao:dureeMaxMinutes`, `hao:dureeEffectiveMinutes` (calculée), `hao:approuvePar` |
 | accès | `hao:DemandeAcces`, `prov:startedAtTime`, `hao:demandeur`, `hao:compteUtilise`, `hao:cible` → élément `(dossier, catégorie)` typé `hao:ElementDeDonnees` avec `hao:aPourCategorie`, relié par `hao:contientElement` ; `hao:actionDemandee` (`odrl:read`, `odrl:modify`, `hao:exporter`, `hao:administrer`) ; `hao:dansContexte` (`hao:soinNormal`, `hao:urgence`) ; `hao:aPourDecision` (`hao:accorde`, `hao:refuse`) ; `hao:justification` ; `hao:posteTravail` |
+
+Les horodatages sont écrits en `xsd:dateTime` avec le texte exact du pivot (`…Z`). Les fichiers d'un référentiel remplacent l'état de leurs sujets ; `roles_incompatibles.csv`, `patients.csv` et les événements sont ajoutés (`TypeFichier.mode()`), car leurs triplets portent sur des sujets décrits par d'autres fichiers (rôle, personne-patient, dossier).
 
 ## 5. Adaptateur FHIR `AuditEvent` (R4) → `acces.csv`
 
