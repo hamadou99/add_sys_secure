@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>sn.sentinelle</groupId>
+    <artifactId>sentinelle-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>sentinelle-semantique</artifactId>
+  <name>Sentinelle - moteur sémantique</name>
+  <description>Actifs ontology/ chargés depuis le classpath, règles, détections, consultations, SHACL, TDB2. Aucune dépendance Spring.</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.jena</groupId>
+      <artifactId>jena-arq</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- L0.2 : ontology/** (racine du dépôt) copié tel quel dans le classpath, sous sentinelle/ontology/.
+           Les fichiers ne sont pas dupliqués dans Git : ontology/ reste la seule référence. -->
+      <plugin>
+        <artifactId>maven-resources-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>copier-actifs-ontologie</id>
+            <phase>process-resources</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.outputDirectory}/sentinelle/ontology</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/../ontology</directory>
+                  <filtering>false</filtering>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
