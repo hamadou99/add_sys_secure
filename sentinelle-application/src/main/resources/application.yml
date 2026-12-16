@@ -1,0 +1,19 @@
+# Configuration par défaut. Les valeurs propres à un déploiement viennent des variables
+# d'environnement (deploy/docker-compose.yml, .env) ; aucun secret ici.
+spring:
+  application:
+    name: sentinelle
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sentinelle}
+    username: ${SPRING_DATASOURCE_USERNAME:sentinelle}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true

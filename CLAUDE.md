@@ -58,7 +58,8 @@ python tools/verifier_reference.py               # oracle sémantique (rdflib, p
 ./mvnw -q verify                                  # build + tests Java (Testcontainers : Docker requis)
 ./mvnw -pl sentinelle-semantique test             # tests du moteur seul
 cd frontend && npm ci && npm test && npm run build
-docker compose -f deploy/docker-compose.yml up -d # pile complète locale
+cp .env.example .env                              # puis remplacer les valeurs
+docker compose --env-file .env -f deploy/docker-compose.yml up -d   # pile complète locale
 ```
 
 ## 7. Façon de travailler

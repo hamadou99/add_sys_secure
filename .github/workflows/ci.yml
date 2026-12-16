@@ -1,7 +1,12 @@
 name: CI
 on:
-  push: { branches: [ main ] }
+  push:
+    branches: [ main ]
   pull_request:
+
+# hashFiles() n'est pas disponible dans le `if:` d'un job (seulement dans celui
+# d'une étape) : un `if: hashFiles(...)` au niveau du job invalide tout le
+# workflow, qui échoue alors sans lancer aucun job.
 
 jobs:
   oracle:
@@ -18,7 +23,6 @@ jobs:
     name: Build et tests Java
     needs: oracle
     runs-on: ubuntu-latest
-    if: hashFiles('pom.xml') != ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -28,15 +32,35 @@ jobs:
       - run: pip install rdflib pyshacl
       - run: ./mvnw -B verify
 
+  deploiement:
+    name: Docker Compose et image
+    needs: java
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configuration Compose valide
+        run: docker compose --env-file .env.example -f deploy/docker-compose.yml config -q
+      - name: Construction de l'image de l'application
+        run: docker build -f sentinelle-application/Dockerfile -t sentinelle-application:ci .
+
   frontend:
     name: Interface
     runs-on: ubuntu-latest
-    if: hashFiles('frontend/package.json') != ''
-    defaults: { run: { working-directory: frontend } }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - id: presence
+        run: echo "frontend=$([ -f frontend/package.json ] && echo oui || echo non)" >> "$GITHUB_OUTPUT"
+      - if: steps.presence.outputs.frontend == 'oui'
+        uses: actions/setup-node@v4
         with: { node-version: '20', cache: npm, cache-dependency-path: frontend/package-lock.json }
-      - run: npm ci
-      - run: npm test -- --run
-      - run: npm run build
+      - if: steps.presence.outputs.frontend == 'oui'
+        working-directory: frontend
+        run: npm ci
+      - if: steps.presence.outputs.frontend == 'oui'
+        working-directory: frontend
+        run: npm test -- --run
+      - if: steps.presence.outputs.frontend == 'oui'
+        working-directory: frontend
+        run: npm run build
+      - if: steps.presence.outputs.frontend == 'non'
+        run: echo 'frontend/ absent (prévu au lot 6), étape sautée.'
