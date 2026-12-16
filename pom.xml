@@ -26,6 +26,8 @@
     <!-- Pile figée pour le MVP (CLAUDE.md §4, ADR) -->
     <spring-boot.version>3.5.16</spring-boot.version>
     <jena.version>5.6.0</jena.version>
+    <commons-lang3.version>3.19.0</commons-lang3.version>
+    <commons-codec.version>1.19.0</commons-codec.version>
 
     <!-- Outillage -->
     <maven-clean-plugin.version>3.4.1</maven-clean-plugin.version>
@@ -36,6 +38,7 @@
     <maven-install-plugin.version>3.1.4</maven-install-plugin.version>
     <maven-deploy-plugin.version>3.1.4</maven-deploy-plugin.version>
     <maven-enforcer-plugin.version>3.6.1</maven-enforcer-plugin.version>
+    <hermit.version>1.4.5.519</hermit.version>
     <jacoco.version>0.8.13</jacoco.version>
     <spotless.version>2.46.1</spotless.version>
     <google-java-format.version>1.28.0</google-java-format.version>
@@ -43,6 +46,18 @@
 
   <dependencyManagement>
     <dependencies>
+      <!-- Jena 5.6 exige commons-lang3 >= 3.18 (classe Strings) et commons-codec 1.19 ; le BOM
+           Spring Boot imposerait 3.17 et 1.18. Une déclaration explicite prime sur les BOM importés. -->
+      <dependency>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-lang3</artifactId>
+        <version>${commons-lang3.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>commons-codec</groupId>
+        <artifactId>commons-codec</artifactId>
+        <version>${commons-codec.version}</version>
+      </dependency>
       <!-- Spring Boot en BOM (pas en parent) : gère aussi JUnit, AssertJ, Testcontainers, PostgreSQL -->
       <dependency>
         <groupId>org.springframework.boot</groupId>

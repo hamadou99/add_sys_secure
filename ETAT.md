@@ -2,8 +2,8 @@
 
 Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 
-**Lot en cours** : Lot 0 — Fondations du dépôt
-**Dernière mise à jour** : 2026-12-16 (lot 0 réalisé, en attente de la CI verte sur la PR)
+**Lot en cours** : Lot 1 — Moteur sémantique (réalisé, en revue) ; prochain : Lot 2 — Ingestion
+**Dernière mise à jour** : 2026-12-16 (lot 1 réalisé, PR ouverte)
 
 ## Déjà fait avant le lot 0
 
@@ -22,7 +22,15 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 - [x] L0.5 Squelette Spring Boot, santé UP — 2026-12-16. `SentinelleApplicationTest` (`@SpringBootTest` + Testcontainers PostgreSQL 16) : `/actuator/health` = UP et indicateur `db` = UP.
 
 ## Lot 1 — Moteur sémantique
-- [ ] L1.1 · [ ] L1.2 · [ ] L1.3 · [ ] L1.4 · [ ] L1.5 · [ ] L1.6 · [ ] L1.7 · [ ] L1.8
+- [x] L1.1 `ActifsSemantiques` — 2026-12-16. TBox en lecture seule, règles triées, 15 détections (code, libellé, gravité, SHA-256, paramètres lus dans l'en-tête), 5 consultations, formes SHACL. Lecture depuis un répertoire ou un JAR. Échec (`SemantiqueException`) si fichier absent, illisible, Turtle/SPARQL invalide, en-tête hors contrat ou code dupliqué (`ActifsSemantiquesTest`).
+- [x] L1.2 `OntologyConsistencyTest` — 2026-12-16. OWL API 5.1 + HermiT 1.4.5.519 en scope test ; TBox cohérente, aucune classe insatisfiable ; un second test prouve qu'une classe insatisfiable est bien détectée.
+- [x] L1.3 `MoteurRegles` — 2026-12-16. Durée et triplets ajoutés par fichier ; idempotence vérifiée.
+- [x] L1.4 `MoteurDetection` — 2026-12-16. `ParameterizedSparqlString` ; `ResultatDetection(code, sujet, personne, horodatage, details, variables)` ; refus d'une ligne sans `?sujet` IRI ou sans `?details`, d'une `?personne` non IRI, d'un `?horodatage` non `xsd:dateTime`.
+- [x] L1.5 `MoteurConsultation` — 2026-12-16. `Tableau(colonnes, lignes)` ; paramètre attendu manquant refusé.
+- [x] L1.6 `ValidateurQualite` — 2026-12-16. Jena SHACL → `ViolationQualite(noeud, chemin, message, severite)` ; jeu du cours conforme, accès sans demandeur détecté (comme l'oracle).
+- [x] L1.7 `MagasinFaits` — 2026-12-16. TDB2 sur disque (ou en mémoire pour les tests), graphe `urn:sentinelle:etab:{code}:faits`, ajout transactionnel, remplacement des sujets, copie mémoire, purge par établissement.
+- [x] L1.8 `GoldenDatasetTest` — 2026-12-16. Jeu « cours » : 7 `traite`, 7 `peutLire`, sujets des 15 détections identiques à l'oracle ; `DureeSessionEnricher` placé dans `sentinelle-semantique`.
+- **CA du lot 1** : couverture des lignes du module 98 % (seuil JaCoCo 80 % posé dans le module) ; `GoldenDatasetTest` vert ; HermiT confirme la cohérence ; absence de Spring imposée par une règle `bannedDependencies` de l'enforcer ; oracle conforme ; `./mvnw verify` vert.
 
 ## Lot 2 — Ingestion
 - [ ] L2.1 · [ ] L2.2 · [ ] L2.3 · [ ] L2.4 · [ ] L2.5 · [ ] L2.6 · [ ] L2.7 · [ ] L2.8
@@ -55,6 +63,14 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 | 2026-12-16 | L0.3 | Commande Compose : `docker compose --env-file .env -f deploy/docker-compose.yml up -d` (CLAUDE.md §6 mis à jour). | Sans `--env-file`, Compose cherche `.env` dans `deploy/`, pas à la racine où se trouve `.env.example`. |
 | 2026-12-16 | L0.4 | Ajout d'un job CI « Docker Compose et image » (`compose config` + `docker build`). | Vérifie L0.3 et le Dockerfile à chaque PR ; le démarrage complet reste un test manuel. |
 | 2026-12-16 | L0.5 | `spring-boot-starter-jdbc` seulement (pas JPA ni Flyway) ; pas de Spring Security. | JPA/Flyway arrivent au lot 3 (L3.1), la sécurité au lot 5 ; le lot 0 ne demande que la connexion PostgreSQL. |
+
+| 2026-12-16 | L1.1 | commons-lang3 3.19.0 et commons-codec 1.19.0 déclarés dans le POM parent. | Le BOM Spring Boot 3.5 impose 3.17 / 1.18, trop anciens pour Jena 5.6 (`NoClassDefFoundError: org/apache/commons/lang3/Strings`). |
+| 2026-12-16 | L1.1 | Libellé d'une consultation = texte de sa première ligne après le code ; paramètres d'une détection ou consultation = variables citées sur les lignes d'en-tête « Paramètre ». | Les en-têtes des consultations n'ont pas de contrat écrit ; on lit ce qui existe sans modifier `ontology/`. |
+| 2026-12-16 | L1.6 | `ValidateurQualite` applique `shapes/sentinelle-shapes.ttl` seulement ; `healthaccessonto-shapes.ttl` (S1–S6 du cours) est chargé mais pas appliqué. | Le fichier de formes le dit : S1–S5 sont couvertes par les détections. Même choix que l'oracle. |
+| 2026-12-16 | L1.6 | Les données validées doivent contenir TBox et inférences (`sh:class hao:Personne`). | Sur les faits bruts, `sh:class` échoue faute de types inférés (vérifié aussi avec pyshacl). À prendre en compte au lot 2 (L2.x, validation du lot). |
+| 2026-12-16 | L1.7 | `remplacerSujets` ne remplace que les sujets IRI ; les nœuds anonymes d'un référentiel sont ajoutés. | Un nœud anonyme n'a pas d'identité stable entre deux lots. |
+| 2026-12-16 | L1.8 | `DureeSessionEnricher` est dans `sentinelle-semantique` (paquet `sn.sentinelle.semantique`), pas dans l'ingestion comme l'indique `docs/03` §2. | Demandé par L1.8 ; l'ingestion en dépend déjà. |
+| 2026-12-16 | L1.8 | Jeu « cours » : dates de paramètres sans fuseau (`2026-12-01T00:00:00`), comme l'oracle ; `docs/05` §5 indique `Z`. | Les dates du jeu du cours n'ont pas de fuseau ; comparer une date avec et sans fuseau est indéterminé en XSD. L'oracle fait foi. Un `xsd:dateTime` sans fuseau est lu en UTC côté Java. |
 
 ## Écarts et problèmes ouverts
 - Keycloak n'a pas été démarré lors de la vérification locale de `docker compose up` (image `quay.io` inaccessible depuis l'environnement de travail) ; l'application ne dépend pas encore de Keycloak.
