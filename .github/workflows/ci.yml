@@ -63,4 +63,4 @@ jobs:
         working-directory: frontend
         run: npm run build
       - if: steps.presence.outputs.frontend == 'non'
-        run: echo "frontend/ absent (prévu au lot 6) : étape sautée."
+        run: echo 'frontend/ absent (prévu au lot 6), étape sautée.'
