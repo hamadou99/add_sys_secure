@@ -2,8 +2,8 @@
 
 Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 
-**Lot en cours** : Lot 3 — Application (réalisé, en revue) ; prochain : Lot 4 — Synthétique et performance
-**Dernière mise à jour** : 2026-12-17 (lot 3 réalisé, PR ouverte)
+**Lot en cours** : Lot 4 — Synthétique et performance (réalisé, en revue) ; prochain : Lot 5 — Sécurité et revue
+**Dernière mise à jour** : 2026-12-17 (lot 4 réalisé, PR ouverte)
 
 ## Déjà fait avant le lot 0
 
@@ -56,7 +56,12 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 - **CA du lot 3** : `ApplicationGoldenTest` vert ; idempotence prouvée (seconde exécution) ; exécution demandée pendant une exécution en cours → 409 (`ExecutionConcurrenceTest`) ; oracle conforme ; `./mvnw verify` vert (39 tests dans le module, couverture des lignes 93 % hors code généré).
 
 ## Lot 4 — Synthétique et performance
-- [ ] L4.1 · [ ] L4.2 · [ ] L4.3 · [ ] L4.4 · [ ] L4.5
+- [x] L4.1 `tools/generer_jeu_synthetique.py` — 2026-12-17. Paramètres du plan, plus `--reference` (défaut 2026-12-01T00:00:00Z ; les accès couvrent les `--jours` précédents), `--seuil` et `--jours-inactivite` (défauts des détections). Onze services (dont unité de crise rattachée à la psychiatrie, laboratoire, DSI) ; épisodes de soin : urgences et séjours (relations collectives), analyses (collective, laboratoire), consultations (individuelles) ; noms fictifs ; agents également patients (5 %) ; départs ; comptes à privilèges et sessions. Déterministe (mêmes octets pour une graine), 1,7 s pour 100 000 accès. Écrit aussi `generation.txt` (commande complète).
+- [x] L4.2 Vérité terrain — 2026-12-17. `attendu.csv` (`code;sujet_id`, identifiant source). Taux par code dans l'en-tête du script (au moins un cas par code) ; chaque anomalie ne déclenche que son code, sauf A05 qui déclenche aussi A01 (cumul voulu, comme `A-0011`), inscrit dans `attendu.csv`. Accès normaux sans aucune détection (vérifié par L4.4).
+- [x] L4.3 `BenchmarkPerformance` — 2026-12-17. Profil Maven `perf` (`./mvnw -pl sentinelle-application -am -Pperf test`) : génère le jeu dans `target/synthetique`, dépose les 12 fichiers par l'API, attend chaque lot, lance l'exécution ; TDB2 sur disque, PostgreSQL 16 (Testcontainers). Rapport `docs/perf/2026-12-17.md` : durée par fichier, par étape de l'exécution, environnement. Exclu de `./mvnw verify` (`@Tag("perf")`).
+- [x] L4.4 Rappel / précision — 2026-12-17. Sur 100 000 accès : 2 062 alertes attendues, toutes détectées (rappel 100 % pour les 15 codes), 0 alerte hors vérité terrain (`BenchmarkPerformance` échoue si une anomalie manque et liste les alertes en plus). En CI : jeu réduit versionné `data/synthetique/mini` (150 agents, 1 000 accès, 64 alertes attendues) vérifié par l'oracle (jeu à jour + alertes = `attendu.csv`) et par `GoldenSyntheticTest` (ingestion Java, SHACL conforme, alertes = `attendu.csv`).
+- [x] L4.5 Optimisations — 2026-12-17. Sans objet : ENF-01 atteint sans optimisation (83 s pour 5 min autorisées), requêtes du catalogue inchangées.
+- **CA du lot 4** : rappel 100 % sur le jeu synthétique (15 codes, aucune alerte en plus) ; ENF-01 mesuré et atteint : 83,1 s (ingestion 56,6 s + exécution 26,5 s) sur 4 vCPU, 13,4 Gio de mémoire visible, JVM à 3,4 Gio de tas (défaut) ; oracle conforme ; `./mvnw verify` vert.
 
 ## Lot 5 — Sécurité et revue
 - [ ] L5.1 · [ ] L5.2 · [ ] L5.3 · [ ] L5.4 · [ ] L5.5 · [ ] L5.6
@@ -111,12 +116,20 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 | 2026-12-17 | L3.8 | Regroupement par sujet : la ligne gardée est la plus grave, puis celle de plus petit code ; `autresCodesMemeSujet` liste tous les autres codes du sujet, filtres ou non. | `docs/05` §4 : afficher les cumuls voulus (A-0008 → A07 avec A01). |
 | 2026-12-17 | L3.8 | Filtre `service` = libellé du service de la personne (sans tenir compte de la casse). | `alerte.personne_service` stocke le libellé (dénormalisation, `docs/04` §6). |
 
+| 2026-12-17 | L4.1 | Catégorie `donnees_genetiques` rattachée au laboratoire dans le jeu synthétique ; rôles `role_sage_femme` et `role_biologiste` ajoutés au référentiel synthétique. | Un service compétent par catégorie sensible exerce A03 sur les trois catégories ; l'échantillon et l'ontologie ne changent pas. |
+| 2026-12-17 | L4.1 | Identifiants d'accès, de relations et de sessions attribués dans l'ordre chronologique. | Rien dans un identifiant ne révèle une anomalie. |
+| 2026-12-17 | L4.2 | Taux d'anomalies : `t × acces / 8` par code d'accès, `t × agents / 4` personnes pour A06, `t × agents / 5` pour B01, B02, B03, B07, `t × sessions` pour B04–B06 (au moins 1). | Le plan dit « taux connus » sans les fixer ; ces formules donnent plusieurs centaines de cas par code d'accès sur 100 000 accès. |
+| 2026-12-17 | L4.3 | Le benchmark passe par l'API et les services réels (dépôt, traitement des lots avec SHACL, exécution, rapprochement en base), pas par les moteurs seuls. Seul le rappel est une assertion ; la durée est rapportée, pas vérifiée. | ENF-01 porte sur « ingestion + exécution complète ». Une durée dépend de la machine : une assertion rendrait le test instable ; l'écart éventuel se documente (CA du lot). |
+| 2026-12-17 | L4.4 | Jeu synthétique réduit versionné (`data/synthetique/mini`, exception dans `.gitignore`), contrôlé en CI. | Le benchmark est hors CI ; sans ce jeu, une régression du générateur ou d'une détection sur les cas synthétiques passerait inaperçue. Même principe que le Turtle de référence (L2.5). |
+
 ## Écarts et problèmes ouverts
+- ENF-01 a été mesuré dans l'environnement de travail (conteneur Linux, 4 vCPU, 13,4 Gio visibles, disque non caractérisé), proche de la machine de référence mais pas identique. À refaire sur la machine cible du pilote (lot 8) avec `-Pperf`.
 - Keycloak n'a pas été démarré lors de la vérification locale de `docker compose up` (image `quay.io` inaccessible depuis l'environnement de travail) ; l'application ne dépend pas encore de Keycloak.
 - Réimporter `roles.csv` remplace les sujets « rôle » et efface donc les incompatibilités déjà chargées : il faut redéposer `roles_incompatibles.csv` ensuite (ordre de dépôt du lot 3). Une suppression d'incompatibilité n'est pas possible par dépôt (mode ajout).
 - Licence : le README parle de code propriétaire alors que `LICENSE` est la GPL-3.0. Question ouverte avec le porteur du projet, non traitée ici.
 
 ## Idées pour plus tard
+- Volume ENF-02 (3 millions d'accès) : à 100 000 accès, le traitement de `acces.csv` (copie du graphe, règles et SHACL sur tout le graphe) prend 31 s et le chargement de l'exécution 12 s ; les deux croissent avec le volume total. Pistes, dans l'ordre de `docs/03` §4 : fenêtre glissante, SHACL limité aux sujets du lot et à leur voisinage, graphe d'inférences persistant.
 - Filtrer au chargement le bruit des avertissements Jena sur les IRI `urn:swrl#…` de l'ontologie (journaux de démarrage très verbeux).
 - Décision d'accès en temps réel (point de décision ABAC) : hors MVP, risque clinique.
 - Connecteur direct à l'API du DPI national quand son format sera connu.
