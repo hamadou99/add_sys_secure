@@ -14,3 +14,8 @@ __pycache__/
 
 # Données locales de l'application (TDB2, lots reçus) quand elle tourne hors Docker
 donnees/
+
+# Pile de production : certificats, sauvegardes et paquets locaux (L8.1, L8.2)
+/deploy/production/certificats/*.pem
+/deploy/production/sauvegardes/
+/deploy/production/sentinelle-*-hors-ligne.tar

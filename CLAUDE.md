@@ -23,6 +23,7 @@ Marché cible : établissements de santé et administrations au Sénégal (DPI n
 | API REST | `docs/06-api.md` et `api/openapi.yaml` (fait foi) |
 | Sécurité, rôles, protection des données | `docs/07-securite-conformite.md` |
 | Stratégie de test, jeux dorés | `docs/09-tests-et-qualite.md` |
+| Installation, exploitation, guides utilisateurs, modèles juridiques, démonstration | `docs/exploitation/`, `docs/utilisateur/`, `docs/conformite/`, `docs/demo/` |
 | Vocabulaire | `docs/00-glossaire.md` |
 
 ## 3. Règles non négociables
@@ -63,6 +64,9 @@ cd frontend && npm ci && npm test && npm run build
 cd frontend && KEYCLOAK_ADMIN_PASSWORD=… SENTINELLE_URL=http://localhost:3000 npx playwright test  # e2e + axe (pile démarrée)
 cp .env.example .env                              # puis remplacer les valeurs
 docker compose --env-file .env -f deploy/docker-compose.yml up -d   # pile complète locale
+python tools/realm_production.py                 # après un changement de deploy/keycloak/realm-sentinelle.json
+cd deploy/production && docker compose up -d && ./verifier-installation.sh   # pile de production (docs/exploitation)
+SENTINELLE_DEMO_SECRET=… python tools/charger_demo.py --url https://<hôte>     # démonstration en une commande
 ```
 
 ## 7. Façon de travailler

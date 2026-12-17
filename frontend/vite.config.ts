@@ -16,7 +16,12 @@ export default defineConfig({
     strictPort: true,
     proxy: { '/api': process.env.SENTINELLE_API ?? 'http://localhost:8080' },
   },
-  build: { sourcemap: false, chunkSizeWarningLimit: 900 },
+  // Polices jamais intégrées en data: (la CSP n'autorise que font-src 'self').
+  build: {
+    sourcemap: false,
+    chunkSizeWarningLimit: 900,
+    assetsInlineLimit: (fichier) => (/\.(woff2?|ttf|otf)$/.test(fichier) ? false : undefined),
+  },
   test: {
     environment: 'jsdom',
     globals: true,

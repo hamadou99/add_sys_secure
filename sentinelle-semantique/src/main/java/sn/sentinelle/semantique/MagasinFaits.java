@@ -1,5 +1,7 @@
 package sn.sentinelle.semantique;
 
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -13,6 +15,13 @@ import org.apache.jena.rdf.model.RDFNode;
 import org.apache.jena.rdf.model.Resource;
 import org.apache.jena.rdf.model.ResourceFactory;
 import org.apache.jena.rdf.model.Statement;
+import org.apache.jena.riot.Lang;
+import org.apache.jena.riot.RDFDataMgr;
+import org.apache.jena.riot.RDFParser;
+import org.apache.jena.riot.system.StreamRDF;
+import org.apache.jena.riot.system.StreamRDFLib;
+import org.apache.jena.riot.system.StreamRDFWrapper;
+import org.apache.jena.sparql.core.Quad;
 import org.apache.jena.system.Txn;
 import org.apache.jena.tdb2.TDB2Factory;
 import org.apache.jena.vocabulary.RDF;
@@ -174,6 +183,52 @@ public final class MagasinFaits implements AutoCloseable {
         return null;
       }
     }
+  }
+
+  /**
+   * Écrit tous les graphes du magasin en N-Quads (sauvegarde, L8.1), dans une seule transaction de
+   * lecture : la copie est cohérente même si une ingestion écrit en même temps.
+   *
+   * @return nombre de quadruplets écrits
+   */
+  public long exporter(OutputStream sortie) {
+    return Txn.calculateRead(
+        dataset,
+        () -> {
+          long n = dataset.asDatasetGraph().stream().count();
+          RDFDataMgr.write(sortie, dataset.asDatasetGraph(), Lang.NQUADS);
+          return n;
+        });
+  }
+
+  /**
+   * Charge des N-Quads produits par {@link #exporter} (restauration, L8.1), en une transaction
+   * d'écriture : en cas d'erreur de lecture, rien n'est ajouté.
+   *
+   * @return nombre de quadruplets lus
+   */
+  public long importer(InputStream entree) {
+    return Txn.calculateWrite(
+        dataset,
+        () -> {
+          long[] n = {0};
+          StreamRDF cible = StreamRDFLib.dataset(dataset.asDatasetGraph());
+          StreamRDF compteur =
+              new StreamRDFWrapper(cible) {
+                @Override
+                public void quad(Quad quad) {
+                  n[0]++;
+                  super.quad(quad);
+                }
+              };
+          RDFParser.source(entree).lang(Lang.NQUADS).parse(compteur);
+          return n[0];
+        });
+  }
+
+  /** Nombre total de quadruplets, tous graphes confondus. */
+  public long tailleTotale() {
+    return Txn.calculateRead(dataset, () -> dataset.asDatasetGraph().stream().count());
   }
 
   @Override

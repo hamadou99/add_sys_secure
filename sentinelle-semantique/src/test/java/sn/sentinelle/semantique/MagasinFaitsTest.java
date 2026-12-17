@@ -146,4 +146,32 @@ class MagasinFaitsTest {
       assertThat(magasin.taille("B")).as("autre établissement intact").isEqualTo(avant);
     }
   }
+
+  @Test
+  void exporteEtReimporteTousLesGraphesSurDisque(@TempDir Path dossier) {
+    java.io.ByteArrayOutputStream sauvegarde = new java.io.ByteArrayOutputStream();
+    try (MagasinFaits source = MagasinFaits.ouvrir(dossier.resolve("source"))) {
+      source.ajouter("A", modele("urn:p1", "Awa Ndiaye", "medecin"));
+      source.ajouter("B", modele("urn:p3", "Cheikh", "admin"));
+      assertThat(source.exporter(sauvegarde)).isEqualTo(4);
+    }
+    try (MagasinFaits cible = MagasinFaits.ouvrir(dossier.resolve("cible"))) {
+      assertThat(cible.importer(new java.io.ByteArrayInputStream(sauvegarde.toByteArray())))
+          .isEqualTo(4);
+      assertThat(cible.tailleTotale()).isEqualTo(4);
+      assertThat(cible.copier("A").isIsomorphicWith(modele("urn:p1", "Awa Ndiaye", "medecin")))
+          .isTrue();
+      assertThat(cible.taille("B")).isEqualTo(2);
+    }
+  }
+
+  @Test
+  void nAjouteRienSiLaSauvegardeEstIllisible() {
+    try (MagasinFaits magasin = MagasinFaits.enMemoire()) {
+      byte[] tronquee = "<urn:s> <urn:p> \"o\" <urn:g> .\n<urn:s> <urn:p".getBytes();
+      assertThatThrownBy(() -> magasin.importer(new java.io.ByteArrayInputStream(tronquee)))
+          .isInstanceOf(RuntimeException.class);
+      assertThat(magasin.tailleTotale()).isZero();
+    }
+  }
 }

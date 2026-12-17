@@ -16,8 +16,15 @@ COPY sentinelle-application/src/ sentinelle-application/src/
 RUN ./mvnw -B -q package -DskipTests -Dspotless.check.skip=true -Djacoco.skip=true
 
 FROM eclipse-temurin:21-jre
+# Images versionnées (L8.1) : étiquette = version publiée (.github/workflows/publication.yml).
+ARG VERSION=dev
+ARG REVISION=inconnue
+LABEL org.opencontainers.image.title="Sentinelle — application" \
+      org.opencontainers.image.version="$VERSION" \
+      org.opencontainers.image.revision="$REVISION" \
+      org.opencontainers.image.source="https://github.com/hamadou99/add_sys_secure"
 RUN groupadd --system sentinelle && useradd --system --gid sentinelle --home-dir /var/lib/sentinelle sentinelle \
-    && mkdir -p /var/lib/sentinelle/tdb2 /var/lib/sentinelle/lots \
+    && mkdir -p /var/lib/sentinelle/tdb2 /var/lib/sentinelle/lots /var/lib/sentinelle/sauvegardes \
     && chown -R sentinelle:sentinelle /var/lib/sentinelle
 WORKDIR /opt/sentinelle
 COPY --from=construction /src/sentinelle-application/target/sentinelle-application.jar app.jar

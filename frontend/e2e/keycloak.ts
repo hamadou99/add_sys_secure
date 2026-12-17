@@ -92,3 +92,15 @@ export async function deconnecter(page: Page) {
   await page.getByRole('button', { name: 'Quitter' }).click();
   await page.getByRole('button', { name: 'Se connecter' }).waitFor();
 }
+
+/** Attribut personne_id d'un utilisateur (démonstration : relié par tools/charger_demo.py). */
+export async function personneDe(nom: string): Promise<string> {
+  const jeton = await jetonAdmin();
+  const base = `${KEYCLOAK}/admin/realms/${REALM}/users`;
+  const [u] = (await (
+    await fetch(`${base}?username=${encodeURIComponent(nom)}&exact=true`, { headers: { Authorization: `Bearer ${jeton}` } })
+  ).json()) as { attributes?: Record<string, string[]> }[];
+  const id = u?.attributes?.personne_id?.[0];
+  if (!id) throw new Error(`${nom} n'a pas d'attribut personne_id : lancer tools/charger_demo.py`);
+  return id;
+}

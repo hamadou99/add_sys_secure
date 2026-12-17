@@ -43,7 +43,8 @@ public abstract class IntegrationTest {
   public static final Instant DATE_REFERENCE = Instant.parse("2026-12-01T00:00:00Z");
 
   @ServiceConnection
-  static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
+  protected static final PostgreSQLContainer<?> POSTGRES =
+      new PostgreSQLContainer<>("postgres:16-alpine");
 
   static {
     POSTGRES.start();

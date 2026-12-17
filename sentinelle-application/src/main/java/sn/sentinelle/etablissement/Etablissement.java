@@ -66,6 +66,11 @@ public class Etablissement {
     return clePseudoChiffree.clone();
   }
 
+  /** Rotation de la clé maître ({@link RotationCleMaitre}) : même clé, nouveau chiffrement. */
+  void rechiffrer(byte[] nouvelleClePseudoChiffree) {
+    this.clePseudoChiffree = nouvelleClePseudoChiffree.clone();
+  }
+
   public int getConservationMois() {
     return conservationMois;
   }

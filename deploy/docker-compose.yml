@@ -1,5 +1,5 @@
 # Pile locale de développement et de démonstration.
-# La version de production (TLS, sauvegardes, images figées) est livrée au lot 8.
+# Version de production (TLS, sauvegardes, images figées, hors ligne) : deploy/production (lot 8).
 name: sentinelle
 
 services:
@@ -28,6 +28,8 @@ services:
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       # Secret du client sentinelle-annuaire (L7.1), substitué dans le realm importé.
       SENTINELLE_ANNUAIRE_SECRET: ${SENTINELLE_ANNUAIRE_SECRET:?définir SENTINELLE_ANNUAIRE_SECRET dans .env}
+      # Secret du client sentinelle-demo (L8.5, tools/charger_demo.py), substitué dans le realm.
+      SENTINELLE_DEMO_SECRET: ${SENTINELLE_DEMO_SECRET:?définir SENTINELLE_DEMO_SECRET dans .env}
     volumes: [ "./keycloak:/opt/keycloak/data/import:ro" ]   # realm d'exemple (L5.1), utilisateurs fictifs
     ports: [ "8180:8080" ]
 
