@@ -38,6 +38,8 @@ public final class RoutesJournalisees {
           route("GET", "/api/v1/etablissements/{etab}/alertes/export", "EXPORT"),
           route("GET", "/api/v1/etablissements/{etab}/consultations/{nom}", "CONSULTATION"),
           route("GET", "/api/v1/etablissements/{etab}/tableau-de-bord", "CONSULTATION"),
+          route("GET", "/api/v1/etablissements/{etab}/rapport-conformite", "RAPPORT_CONFORMITE"),
+          route("POST", "/api/v1/etablissements/{etab}/purges", "PURGE_DEMANDEE"),
           route("GET", "/api/v1/alertes/{alerteId}", "LECTURE_ALERTE"),
           route("POST", "/api/v1/alertes/{alerteId}/transitions", "TRANSITION_ALERTE"),
           route("GET", "/api/v1/moi/alertes", "LECTURE_MES_ALERTES"),

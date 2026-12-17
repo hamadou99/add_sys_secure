@@ -246,7 +246,10 @@ class LotApiTest extends IntegrationTest {
             proprietes.lots(),
             new SentinelleProperties.Ingestion(0.05, depot, 1000),
             proprietes.detection(),
-            proprietes.revue());
+            proprietes.revue(),
+            proprietes.notifications(),
+            proprietes.annuaire(),
+            proprietes.purge());
 
     new RepertoireSurveille(ingestion, avecDepot).examiner();
 

@@ -8,6 +8,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sn.sentinelle.config.SentinelleProperties;
@@ -15,6 +16,7 @@ import sn.sentinelle.etablissement.Etablissement;
 import sn.sentinelle.etablissement.EtablissementRepository;
 import sn.sentinelle.ingestion.IriPivot;
 import sn.sentinelle.journal.ContexteJournal;
+import sn.sentinelle.notification.Notification;
 import sn.sentinelle.securite.PerimetreAlertes;
 import sn.sentinelle.securite.Role;
 import sn.sentinelle.securite.Utilisateur;
@@ -38,13 +40,16 @@ public class RevueAlertes {
   private final EtablissementRepository etablissements;
   private final SentinelleProperties proprietes;
   private final Clock horloge;
+  private final ApplicationEventPublisher evenementsApplication;
 
   public RevueAlertes(
       AlerteRepository alertes,
       EvenementAlerteRepository evenements,
       EtablissementRepository etablissements,
       SentinelleProperties proprietes,
-      Clock horloge) {
+      Clock horloge,
+      ApplicationEventPublisher evenementsApplication) {
+    this.evenementsApplication = evenementsApplication;
     this.alertes = alertes;
     this.evenements = evenements;
     this.etablissements = etablissements;
@@ -148,6 +153,16 @@ public class RevueAlertes {
     evenements.save(
         new EvenementAlerte(a.getId(), type(action), u.nom(), maintenant, contenu, avant, apres));
     alertes.flush();
+    if (action == ActionRevue.DEMANDER_JUSTIFICATION || action == ActionRevue.RELANCER) {
+      // EF-REV-07 : courriel à la personne concernée, après validation de la transaction.
+      evenementsApplication.publishEvent(
+          new Notification.JustificationDemandee(
+              a.getId(),
+              code(a),
+              a.getPersonneIri(),
+              a.getHorodatageEvenement(),
+              action == ActionRevue.RELANCER));
+    }
     return a;
   }
 

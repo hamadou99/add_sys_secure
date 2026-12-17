@@ -1,0 +1,208 @@
+{
+  "realm": "hopital",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "role_medecin"
+      },
+      {
+        "name": "role_infirmier"
+      },
+      {
+        "name": "role_admin_systeme"
+      },
+      {
+        "name": "role_auditeur"
+      },
+      {
+        "name": "medecin-chef",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "role_medecin"
+          ]
+        }
+      },
+      {
+        "name": "messagerie"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "name": "hopital",
+      "path": "/hopital",
+      "subGroups": [
+        {
+          "name": "urgences",
+          "path": "/hopital/urgences",
+          "attributes": {
+            "service_id": [
+              "urgences"
+            ]
+          }
+        },
+        {
+          "name": "Médecine interne",
+          "path": "/hopital/Médecine interne",
+          "attributes": {
+            "service_id": [
+              "medecine_interne"
+            ]
+          },
+          "realmRoles": [
+            "role_medecin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dsi",
+      "path": "/dsi"
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "sentinelle-export",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "secret-export-de-test",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-sentinelle-export",
+      "enabled": true,
+      "serviceAccountClientId": "sentinelle-export",
+      "clientRoles": {
+        "realm-management": [
+          "view-users"
+        ]
+      }
+    },
+    {
+      "username": "fsene",
+      "enabled": true,
+      "firstName": "Fatou",
+      "lastName": "Sène",
+      "email": "fsene@hopital.example",
+      "attributes": {
+        "personne_id": [
+          "P-INF-01"
+        ],
+        "date_arrivee": [
+          "2022-04-01T08:00:00Z"
+        ],
+        "derniere_connexion": [
+          "2026-11-28T02:00:00Z"
+        ]
+      },
+      "realmRoles": [
+        "role_infirmier",
+        "messagerie"
+      ],
+      "groups": [
+        "/hopital/urgences"
+      ]
+    },
+    {
+      "username": "adiop",
+      "enabled": true,
+      "firstName": "Aminata",
+      "lastName": "Diop",
+      "attributes": {
+        "personne_id": [
+          "P-MED-01"
+        ]
+      },
+      "groups": [
+        "/hopital/Médecine interne"
+      ]
+    },
+    {
+      "username": "mba",
+      "enabled": false,
+      "firstName": "Mamadou",
+      "lastName": "Ba",
+      "attributes": {
+        "personne_id": [
+          "P-MED-05"
+        ],
+        "date_depart": [
+          "2026-10-31T23:59:59Z"
+        ]
+      },
+      "realmRoles": [
+        "medecin-chef"
+      ],
+      "groups": [
+        "/hopital/Médecine interne"
+      ]
+    },
+    {
+      "username": "acisse",
+      "enabled": true,
+      "firstName": "Abdoulaye",
+      "lastName": "Cissé",
+      "attributes": {
+        "personne_id": [
+          "P-INF-03"
+        ],
+        "date_arrivee": [
+          "2024-05-02"
+        ],
+        "patient_pseudo": [
+          "HX-STAFF-01"
+        ]
+      },
+      "realmRoles": [
+        "role_infirmier"
+      ],
+      "groups": [
+        "/hopital/urgences"
+      ]
+    },
+    {
+      "username": "cdiallo",
+      "enabled": true,
+      "firstName": "Cheikh",
+      "lastName": "Diallo",
+      "attributes": {
+        "personne_id": [
+          "P-TEC-01"
+        ]
+      },
+      "realmRoles": [
+        "role_admin_systeme"
+      ],
+      "groups": [
+        "/dsi"
+      ]
+    },
+    {
+      "username": "stagiaire",
+      "enabled": true,
+      "firstName": "Stagiaire",
+      "lastName": "Sans service"
+    }
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"unmanagedAttributePolicy\": \"ENABLED\", \"attributes\": [{\"name\": \"username\", \"displayName\": \"${username}\", \"validations\": {\"length\": {\"min\": 3, \"max\": 255}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"${email}\", \"validations\": {\"email\": {}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"firstName\", \"displayName\": \"${firstName}\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"lastName\", \"displayName\": \"${lastName}\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}], \"groups\": []}"
+          ]
+        }
+      }
+    ]
+  }
+}

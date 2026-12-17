@@ -92,6 +92,32 @@ Exemple : `data/samples/fhir/auditevent-A-0006.json` (correspond à la ligne `A-
 | justification | `agent[requestor=true].purposeOfUse.text` ou `entity.detail[type="justification"].valueString` | |
 | poste | `agent[requestor=true].network.address` | |
 
+## 5 bis. Adaptateur Keycloak → `personnes.csv` et `comptes.csv` (EF-ING-09, L7.3)
+
+Source : le Keycloak de l'établissement (son annuaire d'identités, pas celui de Sentinelle), soit par un export (`kc.sh export --realm R --users realm_file`, ou `different_files` : passer tous les fichiers), soit en direct par l'API d'administration avec un client confidentiel à compte de service (rôle `view-users` de `realm-management`, lecture seule ; secret dans `KEYCLOAK_CLIENT_SECRET`). Les deux sources donnent les mêmes fichiers (`ExportKeycloakTest`). Classe `sn.sentinelle.ingestion.keycloak.AdaptateurKeycloak` ; règles détaillées dans sa Javadoc.
+
+| Colonne pivot | Source Keycloak |
+|---|---|
+| personne_id | attribut `personne_id`, sinon nom de connexion |
+| nom | prénom et nom, sinon nom de connexion |
+| service_id | attribut `service_id` de l'utilisateur, sinon celui du premier groupe (ordre des chemins) qui en porte un, sinon le nom de ce groupe ; sans service : utilisateur écarté (avertissement) |
+| roles | rôles de realm effectifs (directs, des groupes et groupes parents, des rôles composites) qui commencent par `--prefixe-role` (`role_`) |
+| date_arrivee, date_depart, patient_pseudo | attributs du même nom (dates en UTC `Z`, pseudonyme `HX-…`, sinon ignorés avec avertissement) |
+| compte_id, login, systeme_id | `{systeme}-{login}`, nom de connexion, `--systeme` (doit exister dans `systemes.csv`) |
+| proprietaire_id, privilegie, actif, derniere_connexion | la personne ; un des `--roles-privilegies` ; compte activé ; attribut `derniere_connexion` |
+
+Les comptes de service de Keycloak sont ignorés (l'API ne les liste pas). Lignes triées : deux exports identiques donnent des fichiers identiques. Les fichiers produits se déposent comme les autres, après les référentiels.
+
+```bash
+# avec le jar de l'application ; dans l'image : docker run --rm --entrypoint java -v "$PWD:/travail" -w /travail IMAGE -cp /opt/sentinelle/app.jar …
+java -cp sentinelle-application.jar -Dloader.main=sn.sentinelle.ingestion.keycloak.ExportKeycloak \
+  org.springframework.boot.loader.launch.PropertiesLauncher \
+  --fichier hopital-realm.json --systeme annuaire --roles-privilegies role_admin_systeme --sortie ./pivot
+# en direct
+KEYCLOAK_CLIENT_SECRET=… java … ExportKeycloak --url https://iam.hopital.sn/auth --realm hopital \
+  --client sentinelle-export --systeme annuaire --sortie ./pivot
+```
+
 ## 6. Schéma PostgreSQL (géré par Flyway)
 
 ```sql

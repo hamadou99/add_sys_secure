@@ -14,6 +14,7 @@ import { Alertes } from './pages/Alertes';
 import { AlerteDetail } from './pages/AlerteDetail';
 import { MesAlertes } from './pages/MesAlertes';
 import { Consultations } from './pages/Consultations';
+import { RapportConformite } from './pages/RapportConformite';
 import { Lots } from './pages/admin/Lots';
 import { Executions } from './pages/admin/Executions';
 import { Detections } from './pages/admin/Detections';
@@ -77,6 +78,10 @@ export function Routage() {
               <Consultations />
             </Garde>
           }
+        />
+        <Route
+          path="rapport-conformite"
+          element={<Garde droits={['rapportConformite']}><RapportConformite /></Garde>}
         />
         <Route path="administration/lots" element={<Garde droits={['lots']}><Lots /></Garde>} />
         <Route path="administration/executions" element={<Garde droits={['executions']}><Executions /></Garde>} />

@@ -13,10 +13,13 @@ describe('droits de l’interface (copie de MatriceAcces)', () => {
     expect(peut(['RSSI'], 'equipeSoin')).toBe(false);
     expect(peut(['RSSI'], 'pisteAudit')).toBe(false);
     expect(peut(['RSSI'], 'statistiques')).toBe(true);
+    expect(peut(['RSSI'], 'rapportConformite')).toBe(true);
   });
 
   it('l’administrateur de plateforme ne lit pas les alertes', () => {
     expect(peut(['ADMIN_PLATEFORME'], 'alertes')).toBe(false);
     expect(peut(['ADMIN_PLATEFORME'], 'etablissements')).toBe(true);
+    expect(peut(['ADMIN_PLATEFORME'], 'rapportConformite')).toBe(false);
+    expect(peut(['ADMIN_ETABLISSEMENT'], 'rapportConformite')).toBe(false);
   });
 });

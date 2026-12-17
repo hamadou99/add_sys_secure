@@ -2,8 +2,8 @@
 
 Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 
-**Lot en cours** : Lot 6 — Interface (réalisé, en revue) ; prochain : Lot 7 — Confort
-**Dernière mise à jour** : 2026-12-17 (lot 6 réalisé, PR ouverte)
+**Lot en cours** : Lot 7 — Confort (réalisé, en revue) ; prochain : Lot 8 — Pilote
+**Dernière mise à jour** : 2026-12-17 (lot 7 réalisé, PR ouverte)
 
 ## Déjà fait avant le lot 0
 
@@ -84,7 +84,11 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 - **CA du lot 6** : parcours e2e vert contre Keycloak et PostgreSQL de la pile Compose, application et interface servies comme en production (jar de l'application, image nginx de l'interface) — voir « Écarts » ; interface entièrement en français ; axe sans erreur grave ni sérieuse sur tableau de bord, liste, détail et Mes alertes (règles WCAG 2.1 AA, contraste compris, deux thèmes) ; `npm audit` sans vulnérabilité ; oracle conforme ; `./mvnw verify` vert.
 
 ## Lot 7 — Confort
-- [ ] L7.1 · [ ] L7.2 · [ ] L7.3 · [ ] L7.4
+- [x] L7.1 Notifications courriel — 2026-12-17. SMTP Spring (`SPRING_MAIL_*`, inactif sans hôte). Demande de justification et relance au professionnel concerné, alerte CRITIQUE nouvelle ou rouverte aux DPO (volet A) ou RSSI (volet B) de l'établissement. Envoi après validation de la transaction, en arrière-plan (file dédiée), un courriel par destinataire ; adresses lues dans Keycloak (compte de service `sentinelle-annuaire`, lecture seule). Contenu minimal (docs/07 §1). Chaque envoi journalisé (`NOTIFICATION`). `NotificationTest` (GreenMail), `AnnuaireKeycloakTest` (Keycloak réel).
+- [x] L7.2 Rapport de conformité — 2026-12-17. `GET /etablissements/{etab}/rapport-conformite?debut&fin` (DPO, RSSI, auditeur, chacun sur son périmètre d'alertes ; défaut : mois précédent) : document HTML autonome, imprimable en A4 (volumes ingérés, exécutions, alertes par gravité et par code, qualifications, délais médian et 90e centile, incidents confirmés, intégrité du journal). Aucun nom ni pseudonyme. Écran « Rapport de conformité » dans l'interface : périodes prédéfinies, aperçu, enregistrement `.html`, impression ou PDF. `RapportConformiteTest`, test Vitest, étape e2e.
+- [x] L7.3 Adaptateur Keycloak — 2026-12-17. `ExportKeycloak` (ligne de commande, dans le jar de l'application) lit un realm (API d'administration ou fichiers d'export) et écrit `personnes.csv` et `comptes.csv` au format pivot (docs/04 §5 bis). Rôles effectifs (directs, groupes, composites), service par attribut ou groupe, comptes de service ignorés. `AdaptateurKeycloakTest`, `ExportKeycloakTest` (Keycloak réel puis ingestion sans rejet).
+- [x] L7.4 Purge — 2026-12-17. Chaque nuit (`SENTINELLE_PURGE_CRON`) et à la demande (`POST /etablissements/{etab}/purges`, ADMIN_ETABLISSEMENT). Faits d'événements, alertes clôturées et lots terminés antérieurs à `maintenant − conservation_mois` (docs/07 §1) ; journal d'audit jamais purgé, bilan journalisé (`PURGE`). `MagasinFaitsTest`, `PurgeTest`.
+- **CA du lot 7** : chaque fonction couverte par un test d'intégration (ci-dessus) ; `./mvnw verify` vert ; oracle conforme ; tests et construction de l'interface verts.
 
 ## Lot 8 — Pilote
 - [ ] L8.1 · [ ] L8.2 · [ ] L8.3 · [ ] L8.4 · [ ] L8.5
@@ -153,6 +157,11 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 | 2026-12-17 | L6.1 | Droits de l'interface (`src/lib/roles.ts`) recopiés de `MatriceAcces` ; ils ne servent qu'à masquer des menus, l'API reste seule juge. | Un test (`roles.test.ts`) fixe la copie ; une divergence ne donne aucun accès. |
 | 2026-12-17 | L6.8 | Le parcours e2e réinitialise par l'API d'administration Keycloak le mot de passe et le TOTP des comptes de démonstration (`KEYCLOAK_ADMIN_PASSWORD` requis) et enrôle le TOTP avec `otplib`. | Les comptes du realm ont un mot de passe temporaire et un TOTP obligatoire ; Keycloak refuse de rejouer un même code, d'où l'attente d'un code neuf. |
 | 2026-12-17 | L6.8 | Couleurs du thème clair assombries (texte secondaire, accent, gravité élevée, statuts) après le contrôle axe dans un vrai navigateur. | jsdom ne calcule pas le contraste ; Chromium l'a signalé (< 4,5:1). |
+| 2026-12-17 | L7.1 | Destinataires : le professionnel par l'attribut Keycloak `personne_id` ; les alertes CRITIQUES au DPO (volet A) ou au RSSI (volet B) ayant l'établissement dans leur attribut `etablissements`, regroupées par code de détection et par exécution. | Sentinelle ne stocke aucune adresse ; Keycloak est déjà la référence des comptes. Le compte de service a besoin de `view-realm` en plus de `view-users` pour lister les membres d'un rôle. |
+| 2026-12-17 | L7.1 | Sans `SPRING_MAIL_HOST`, les notifications sont désactivées (rien n'est journalisé). | Une installation sans SMTP doit fonctionner. |
+| 2026-12-17 | L7.2 | Rapport en HTML servi par l'API (route ajoutée à `openapi.yaml`) plutôt que construit dans l'interface ; ouvert aussi à l'auditeur et au RSSI, chacun sur son périmètre. | Un même document pour l'archive, l'impression et la CDP ; le serveur seul connaît l'historique complet. |
+| 2026-12-17 | L7.3 | Adaptateur en ligne de commande (exécuté chez l'établissement ou par l'exploitant), pas planifié dans l'application. | Le plan demande un export vers le format pivot ; l'ingestion reste le seul chemin d'entrée des données. |
+| 2026-12-17 | L7.4 | Une alerte n'est purgée que clôturée et sans activité (détection ou revue) depuis la limite ; les sessions et relations de soin encore ouvertes et les référentiels sont conservés. La purge prend le verrou d'exécution de l'établissement (409 ou nuit suivante si occupé). | Ne pas faire disparaître une alerte en cours de revue ni un état encore valide. |
 
 ## Écarts et problèmes ouverts
 - ENF-01 a été mesuré dans l'environnement de travail (conteneur Linux, 4 vCPU, 13,4 Gio visibles, disque non caractérisé), proche de la machine de référence mais pas identique. À refaire sur la machine cible du pilote (lot 8) avec `-Pperf`.
@@ -175,3 +184,5 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 - Délai de grâce paramétrable après la fin d'une relation de soin (A01).
 - Notifications SMS / WhatsApp pour les demandes de justification.
 - Rapport PDF signé électroniquement pour la CDP.
+- Modifier la durée de conservation d'un établissement après sa création (aujourd'hui fixée à la création) et montrer la prochaine purge dans l'écran d'administration.
+- Purger aussi les patients et dossiers pseudonymisés qui ne sont plus cités par aucun événement.

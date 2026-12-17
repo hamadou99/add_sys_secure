@@ -1,11 +1,14 @@
 package sn.sentinelle.etablissement;
 
+import java.time.ZoneOffset;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import sn.sentinelle.api.EtablissementsApi;
+import sn.sentinelle.api.modele.BilanPurge;
 import sn.sentinelle.api.modele.EtablissementCreation;
+import sn.sentinelle.conservation.PurgeService;
 import sn.sentinelle.securite.Role;
 import sn.sentinelle.securite.Utilisateur;
 import sn.sentinelle.web.UtilisateurCourant;
@@ -19,9 +22,27 @@ import sn.sentinelle.web.UtilisateurCourant;
 public class EtablissementController implements EtablissementsApi {
 
   private final EtablissementService service;
+  private final PurgeService purge;
 
-  public EtablissementController(EtablissementService service) {
+  public EtablissementController(EtablissementService service, PurgeService purge) {
     this.service = service;
+    this.purge = purge;
+  }
+
+  /** Purge à la demande (L7.4) ; le planificateur la lance aussi chaque nuit. */
+  @Override
+  public ResponseEntity<BilanPurge> etablissementsEtabPurgesPost(String etab) {
+    PurgeService.Bilan b = purge.purger(etab, UtilisateurCourant.nom());
+    return ResponseEntity.ok(
+        new BilanPurge()
+            .limite(b.limite().atOffset(ZoneOffset.UTC))
+            .conservationMois(b.conservationMois())
+            .acces(Math.toIntExact(b.acces()))
+            .sessions(Math.toIntExact(b.sessions()))
+            .relationsDeSoin(Math.toIntExact(b.relationsDeSoin()))
+            .triplets(Math.toIntExact(b.triplets()))
+            .alertes(Math.toIntExact(b.alertes()))
+            .lots(Math.toIntExact(b.lots())));
   }
 
   @Override

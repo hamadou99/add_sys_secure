@@ -114,4 +114,13 @@ test('DPO demande une justification → professionnel répond → DPO clôt', as
   await expect(statut).toHaveText('Clôturée');
   await page.getByText('Preuve technique').click();
   await capture(page, 'detail');
+
+  // 4. L7.2 : le DPO établit le rapport de conformité du mois ; la clôture y figure.
+  await page.getByRole('link', { name: 'Rapport de conformité' }).click();
+  await page.getByRole('button', { name: 'Mois en cours' }).click();
+  await page.getByRole('button', { name: 'Établir le rapport' }).click();
+  const rapport = page.frameLocator('iframe[title="Rapport de conformité"]');
+  await expect(rapport.getByRole('heading', { name: 'Rapport de conformité des accès' })).toBeVisible();
+  await expect(rapport.getByText("Chaîne du journal d'audit intègre")).toBeVisible();
+  await capture(page, 'rapport-conformite');
 });

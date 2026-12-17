@@ -26,6 +26,8 @@ services:
       # internes (application → keycloak:8080) gardent leur propre adresse.
       KC_HOSTNAME: ${KEYCLOAK_URL_PUBLIQUE:-http://localhost:8180/auth}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      # Secret du client sentinelle-annuaire (L7.1), substitué dans le realm importé.
+      SENTINELLE_ANNUAIRE_SECRET: ${SENTINELLE_ANNUAIRE_SECRET:?définir SENTINELLE_ANNUAIRE_SECRET dans .env}
     volumes: [ "./keycloak:/opt/keycloak/data/import:ro" ]   # realm d'exemple (L5.1), utilisateurs fictifs
     ports: [ "8180:8080" ]
 
@@ -46,6 +48,17 @@ services:
       SENTINELLE_DETECTION_CRON: ${SENTINELLE_DETECTION_CRON:-0 5 * * * *}
       SENTINELLE_TDB2_REPERTOIRE: /var/lib/sentinelle/tdb2
       SENTINELLE_LOTS_REPERTOIRE: /var/lib/sentinelle/lots
+      SENTINELLE_PURGE_CRON: ${SENTINELLE_PURGE_CRON:-0 30 2 * * *}
+      # L7.1 : courriels. Sans SPRING_MAIL_HOST, aucun courriel n'est envoyé.
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: ${SPRING_MAIL_STARTTLS:-true}
+      SENTINELLE_COURRIEL_EXPEDITEUR: ${SENTINELLE_COURRIEL_EXPEDITEUR:-}
+      SENTINELLE_URL_INTERFACE: ${SENTINELLE_URL_INTERFACE:-http://localhost:3000}
+      SENTINELLE_ANNUAIRE_URL: http://keycloak:8080/auth
+      SENTINELLE_ANNUAIRE_SECRET: ${SENTINELLE_ANNUAIRE_SECRET}
     volumes: [ "tdb2:/var/lib/sentinelle/tdb2", "lots:/var/lib/sentinelle/lots" ]
     ports: [ "8080:8080" ]
 

@@ -88,6 +88,9 @@ class SecuriteRoutesTest extends IntegrationTest {
               EnumSet.of(DPO, RSSI, AUDITEUR)),
           Map.entry(
               "GET /etablissements/{etab}/consultations/piste-audit", EnumSet.of(DPO, AUDITEUR)),
+          Map.entry(
+              "GET /etablissements/{etab}/rapport-conformite", EnumSet.of(DPO, RSSI, AUDITEUR)),
+          Map.entry("POST /etablissements/{etab}/purges", EnumSet.of(ADMIN_ETABLISSEMENT)),
           Map.entry("GET /journal-audit", EnumSet.of(ADMIN_ETABLISSEMENT, AUDITEUR)),
           Map.entry(
               "GET /journal-audit/verification",

@@ -46,6 +46,7 @@ export const DROITS = {
   politiques: ['AUDITEUR', 'DPO', 'RSSI'],
   accesRefuses: ['AUDITEUR', 'DPO', 'RSSI'],
   statistiques: ['AUDITEUR', 'DPO', 'RSSI'],
+  rapportConformite: ['AUDITEUR', 'DPO', 'RSSI'],
   lots: ['ADMIN_ETABLISSEMENT', 'AUDITEUR'],
   deposer: ['ADMIN_ETABLISSEMENT'],
   executions: ['ADMIN_ETABLISSEMENT', 'AUDITEUR'],
