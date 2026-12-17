@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import sn.sentinelle.semantique.ActifsSemantiques;
 import sn.sentinelle.semantique.MagasinFaits;
+import sn.sentinelle.semantique.MoteurConsultation;
 import sn.sentinelle.semantique.MoteurDetection;
 import sn.sentinelle.semantique.MoteurRegles;
 import sn.sentinelle.semantique.ValidateurQualite;
@@ -42,6 +43,11 @@ public class SemantiqueConfiguration {
   @Bean
   MoteurDetection moteurDetection() {
     return new MoteurDetection();
+  }
+
+  @Bean
+  MoteurConsultation moteurConsultation() {
+    return new MoteurConsultation();
   }
 
   @Bean

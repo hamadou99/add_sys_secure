@@ -55,7 +55,7 @@ public class DetectionController implements DetectionApi {
     return RegleController.modifier(regles, etab, code, parametreRegle);
   }
 
-  static Execution dto(ExecutionDetection e) {
+  public static Execution dto(ExecutionDetection e) {
     Execution dto =
         new Execution()
             .id(e.getId())
