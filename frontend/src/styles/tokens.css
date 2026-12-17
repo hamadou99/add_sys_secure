@@ -1,0 +1,142 @@
+/*
+ * Identité visuelle de Sentinelle.
+ * « Registre de veille » : papier sable et encre de nuit, accent safran (la lampe du veilleur),
+ * titres en Fraunces (serif éditorial), interface en Instrument Sans, preuves en JetBrains Mono.
+ * Le thème sombre a ses propres valeurs (choisies, pas inversées) et garde les mêmes rôles.
+ */
+:root {
+  --police-titre: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --police-texte: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --police-code: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --r-xs: 6px;
+  --r-s: 10px;
+  --r-m: 14px;
+  --r-l: 20px;
+  --r-pill: 999px;
+
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 24px;
+  --e-6: 32px;
+  --e-7: 48px;
+  --e-8: 64px;
+
+  --t-xs: 0.75rem;
+  --t-s: 0.8125rem;
+  --t-m: 0.9375rem;
+  --t-l: 1.125rem;
+  --t-xl: 1.5rem;
+  --t-2xl: 2.125rem;
+  --t-3xl: 3rem;
+
+  --duree: 160ms;
+  --courbe: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Barre latérale : encre de nuit dans les deux thèmes. */
+  --nuit-900: #0c1330;
+  --nuit-800: #131c44;
+  --nuit-700: #1e2a5e;
+  --nuit-500: #3a4a94;
+  --safran-400: #f2b544;
+  --safran-500: #e09a1b;
+}
+
+:root,
+[data-theme='clair'] {
+  color-scheme: light;
+  --fond: #f4efe6;
+  --fond-grain: rgba(80, 60, 20, 0.035);
+  --surface: #fffcf6;
+  --surface-2: #f8f3ea;
+  --surface-3: #efe8db;
+  --ligne: #e3dacb;
+  --ligne-forte: #cfc3ae;
+  --encre: #161c2e;
+  --encre-2: #3c4358;
+  --encre-3: #5f6473;
+  --encre-inverse: #fffcf6;
+  --primaire: #2a3a8f;
+  --primaire-fort: #1e2a6e;
+  --primaire-doux: #e6e8f6;
+  --accent: #965a00;
+  --accent-doux: #fbecd0;
+  --focus: #2a3a8f;
+  --ombre-1: 0 1px 0 rgba(22, 28, 46, 0.04), 0 1px 3px rgba(22, 28, 46, 0.06);
+  --ombre-2: 0 1px 0 rgba(22, 28, 46, 0.04), 0 10px 30px -12px rgba(22, 28, 46, 0.22);
+  --ombre-3: 0 24px 60px -20px rgba(12, 19, 48, 0.45);
+
+  /* Gravités : couleur + glyphe + libellé, jamais la couleur seule. */
+  --g-critique: #b3261e;
+  --g-critique-fond: #fbe3e0;
+  --g-elevee: #a54200;
+  --g-elevee-fond: #fde8d6;
+  --g-moyenne: #7d6400;
+  --g-moyenne-fond: #f6edc6;
+  --g-faible: #36687a;
+  --g-faible-fond: #dfedf1;
+
+  /* États du circuit de revue. */
+  --s-nouvelle: #2a3a8f;
+  --s-analyse: #6b3fa0;
+  --s-demandee: #965a00;
+  --s-recue: #186a4c;
+  --s-close: #5f6473;
+
+  --ok: #186a4c;
+  --ok-fond: #dcf0e6;
+  --danger: #b3261e;
+  --danger-fond: #fbe3e0;
+
+  --serie-1: #4357c4;
+  --serie-2: #1f8a66;
+}
+
+[data-theme='sombre'] {
+  color-scheme: dark;
+  --fond: #0b0f1a;
+  --fond-grain: rgba(255, 240, 210, 0.02);
+  --surface: #121827;
+  --surface-2: #171e30;
+  --surface-3: #1e263b;
+  --ligne: #252e45;
+  --ligne-forte: #34405e;
+  --encre: #efe9dd;
+  --encre-2: #c3c0b8;
+  --encre-3: #8d93a3;
+  --encre-inverse: #0b0f1a;
+  --primaire: #9aabff;
+  --primaire-fort: #b9c5ff;
+  --primaire-doux: #1f2850;
+  --accent: #f2b544;
+  --accent-doux: #3a2c10;
+  --focus: #f2b544;
+  --ombre-1: 0 1px 0 rgba(0, 0, 0, 0.3);
+  --ombre-2: 0 14px 40px -16px rgba(0, 0, 0, 0.7);
+  --ombre-3: 0 30px 70px -20px rgba(0, 0, 0, 0.8);
+
+  --g-critique: #ff7a6e;
+  --g-critique-fond: #3d1714;
+  --g-elevee: #ffa463;
+  --g-elevee-fond: #3a2111;
+  --g-moyenne: #e6c853;
+  --g-moyenne-fond: #332b0d;
+  --g-faible: #86c3d3;
+  --g-faible-fond: #142b33;
+
+  --s-nouvelle: #9aabff;
+  --s-analyse: #c9a6ff;
+  --s-demandee: #f2b544;
+  --s-recue: #6fd3a8;
+  --s-close: #8d93a3;
+
+  --ok: #6fd3a8;
+  --ok-fond: #12301f;
+  --danger: #ff7a6e;
+  --danger-fond: #3d1714;
+
+  --serie-1: #7b8ff0;
+  --serie-2: #3aa87c;
+}

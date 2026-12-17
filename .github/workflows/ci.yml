@@ -52,7 +52,7 @@ jobs:
         run: echo "frontend=$([ -f frontend/package.json ] && echo oui || echo non)" >> "$GITHUB_OUTPUT"
       - if: steps.presence.outputs.frontend == 'oui'
         uses: actions/setup-node@v4
-        with: { node-version: '20', cache: npm, cache-dependency-path: frontend/package-lock.json }
+        with: { node-version: '22', cache: npm, cache-dependency-path: frontend/package-lock.json }
       - if: steps.presence.outputs.frontend == 'oui'
         working-directory: frontend
         run: npm ci

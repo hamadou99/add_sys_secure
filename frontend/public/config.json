@@ -1,0 +1,4 @@
+{
+  "oidcAutorite": "http://localhost:8180/auth/realms/sentinelle",
+  "oidcClient": "sentinelle-web"
+}

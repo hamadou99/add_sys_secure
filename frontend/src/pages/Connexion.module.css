@@ -1,0 +1,133 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(380px, 0.9fr);
+  background: var(--fond);
+}
+.nuit {
+  position: relative;
+  overflow: hidden;
+  padding: var(--e-7) clamp(var(--e-6), 6vw, 96px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #e6e8f6;
+  background:
+    radial-gradient(700px 420px at 85% 15%, rgba(242, 181, 68, 0.22), transparent 65%),
+    radial-gradient(600px 500px at 0% 100%, rgba(58, 74, 148, 0.6), transparent 70%),
+    linear-gradient(160deg, var(--nuit-700), var(--nuit-900) 70%);
+}
+.nuit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+  background-size: 3px 3px;
+  opacity: 0.05;
+  pointer-events: none;
+}
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--police-titre);
+  font-size: 1.6rem;
+  color: #fff;
+}
+.accroche {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+}
+.accroche h1 {
+  color: #fff;
+  font-size: clamp(2.4rem, 1.4rem + 3vw, 4rem);
+  font-weight: 460;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+.accroche h1 em {
+  color: var(--safran-400);
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+.accroche p {
+  margin-top: var(--e-5);
+  font-size: var(--t-l);
+  line-height: 1.6;
+  color: #b9bfdc;
+  max-width: 52ch;
+}
+.piliers {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--e-4);
+  margin-top: var(--e-7);
+}
+.pilier {
+  padding-top: var(--e-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.pilier strong {
+  display: block;
+  font-family: var(--police-titre);
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: #fff;
+}
+.pilier span {
+  font-size: var(--t-s);
+  color: #9ea6cc;
+}
+.oeil {
+  position: absolute;
+  right: -220px;
+  top: -140px;
+  width: 560px;
+  opacity: 0.1;
+  pointer-events: none;
+}
+.formulaire {
+  display: grid;
+  align-content: center;
+  padding: var(--e-7) clamp(var(--e-5), 5vw, 80px);
+}
+.boite {
+  max-width: 400px;
+  display: grid;
+  gap: var(--e-5);
+  animation: apparition 500ms var(--courbe) both;
+}
+.boite h2 {
+  font-size: var(--t-2xl);
+}
+.boite p {
+  color: var(--encre-2);
+}
+.boite button {
+  min-height: 52px;
+  font-size: var(--t-l);
+}
+.mentions {
+  display: grid;
+  gap: var(--e-3);
+  padding-top: var(--e-5);
+  border-top: 1px solid var(--ligne);
+  font-size: var(--t-s);
+  color: var(--encre-3);
+}
+.mentions span {
+  display: flex;
+  gap: var(--e-2);
+  align-items: center;
+}
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+  .piliers {
+    grid-template-columns: 1fr;
+  }
+}

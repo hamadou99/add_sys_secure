@@ -1,0 +1,5 @@
+# En-têtes de sécurité de l'interface (docs/07 §5). Gabarit : ${OIDC_ORIGINE} est remplacé au démarrage.
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ${OIDC_ORIGINE}; frame-src ${OIDC_ORIGINE}; frame-ancestors 'none'; base-uri 'self'; form-action 'self' ${OIDC_ORIGINE}" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header Referrer-Policy "no-referrer" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;

@@ -1,0 +1,38 @@
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+
+    # En-têtes de sécurité : repris dans chaque location (un add_header local masque ceux du serveur).
+    include /etc/nginx/conf.d/securite.inc;
+
+    location = /config.json {
+        default_type application/json;
+        add_header Cache-Control "no-store" always;
+        include /etc/nginx/conf.d/securite.inc;
+        return 200 '{"oidcAutorite":"${OIDC_AUTORITE}","oidcClient":"${OIDC_CLIENT}"}';
+    }
+
+    location /api/ {
+        proxy_pass ${API_AMONT};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        client_max_body_size 500m;
+        proxy_request_buffering off;
+        proxy_read_timeout 300s;
+    }
+
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        include /etc/nginx/conf.d/securite.inc;
+        try_files $uri =404;
+    }
+
+    location / {
+        add_header Cache-Control "no-cache";
+        include /etc/nginx/conf.d/securite.inc;
+        try_files $uri /index.html;
+    }
+}

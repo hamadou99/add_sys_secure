@@ -1,0 +1,45 @@
+{
+  "name": "sentinelle-frontend",
+  "private": true,
+  "version": "0.6.0",
+  "type": "module",
+  "scripts": {
+    "generer:api": "openapi-typescript ../api/openapi.yaml -o src/api/schema.d.ts",
+    "predev": "npm run generer:api",
+    "dev": "vite",
+    "prebuild": "npm run generer:api",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "pretest": "npm run generer:api",
+    "test": "vitest",
+    "e2e": "playwright test",
+    "lint:types": "tsc -b --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@tanstack/react-query": "^5.108.8",
+    "oidc-client-ts": "^3.5.0",
+    "openapi-fetch": "^0.17.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.10.3",
+    "jsdom": "^31.3.0",
+    "openapi-typescript": "^7.13.0",
+    "otplib": "^12.0.1",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

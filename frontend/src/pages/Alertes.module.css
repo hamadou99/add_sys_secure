@@ -1,0 +1,204 @@
+.filtres {
+  display: grid;
+  gap: var(--e-4);
+  padding: var(--e-4) var(--e-5);
+  margin-bottom: var(--e-5);
+}
+.rangee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e-4);
+}
+.groupe {
+  display: grid;
+  gap: 6px;
+}
+.groupe > span,
+.groupe > legend {
+  font-size: var(--t-xs);
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--encre-3);
+  padding: 0;
+}
+fieldset.groupe {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.pilules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pilule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--ligne-forte);
+  background: var(--surface);
+  font-size: var(--t-s);
+  font-weight: 550;
+  color: var(--encre-2);
+  cursor: pointer;
+  transition: all var(--duree);
+}
+.pilule:hover {
+  border-color: var(--encre-3);
+  color: var(--encre);
+}
+.pilule[aria-pressed='true'] {
+  background: var(--encre);
+  border-color: var(--encre);
+  color: var(--surface);
+}
+.petiteSaisie {
+  max-width: 360px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--r-s);
+  border: 1px solid var(--ligne-forte);
+  background: var(--surface);
+  font-size: var(--t-s);
+  min-width: 150px;
+}
+.petiteSaisie:focus {
+  outline: none;
+  border-color: var(--primaire);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primaire) 22%, transparent);
+}
+.bascule {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-s);
+  font-weight: 550;
+  cursor: pointer;
+  min-height: 36px;
+}
+.bascule input {
+  appearance: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  border: 1px solid var(--ligne-forte);
+  position: relative;
+  cursor: pointer;
+  transition: background var(--duree);
+  margin: 0;
+}
+.bascule input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform var(--duree) var(--courbe);
+}
+.bascule input:checked {
+  background: var(--primaire);
+  border-color: var(--primaire);
+}
+.bascule input:checked::after {
+  transform: translateX(16px);
+}
+.resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  padding: var(--e-4) var(--e-5);
+  border-bottom: 1px solid var(--ligne);
+  font-size: var(--t-s);
+  color: var(--encre-2);
+}
+.resume strong {
+  font-family: var(--police-titre);
+  font-size: var(--t-l);
+  color: var(--encre);
+  font-weight: 560;
+}
+.ligne {
+  cursor: pointer;
+}
+.ligne td:first-child {
+  position: relative;
+  padding-left: 22px;
+}
+.ligne td:first-child::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+}
+.r-CRITIQUE td:first-child::before {
+  background: var(--g-critique);
+}
+.r-ELEVEE td:first-child::before {
+  background: var(--g-elevee);
+}
+.r-MOYENNE td:first-child::before {
+  background: var(--g-moyenne);
+}
+.r-FAIBLE td:first-child::before {
+  background: var(--g-faible);
+}
+.libelle {
+  font-weight: 600;
+  color: var(--encre);
+  text-decoration: none;
+}
+.libelle:hover {
+  color: var(--primaire);
+  text-decoration: underline;
+}
+.details {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--encre-2);
+  max-width: 52ch;
+  margin-top: 2px;
+}
+.personne {
+  font-weight: 550;
+}
+.service {
+  font-size: var(--t-xs);
+  color: var(--encre-3);
+}
+.cumul {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  align-items: center;
+  font-size: var(--t-xs);
+  color: var(--encre-3);
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--e-3) var(--e-5);
+  border-top: 1px solid var(--ligne);
+  font-size: var(--t-s);
+  color: var(--encre-2);
+}
+.chargementDiscret {
+  opacity: 0.55;
+  transition: opacity var(--duree);
+}
