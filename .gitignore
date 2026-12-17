@@ -8,7 +8,9 @@ dist/
 *.iml
 __pycache__/
 /var/
-/data/synthetique/
+# Jeux synthétiques générés localement ; seul le jeu réduit des tests est versionné (L4.4).
+/data/synthetique/*
+!/data/synthetique/mini/
 
 # Données locales de l'application (TDB2, lots reçus) quand elle tourne hors Docker
 donnees/

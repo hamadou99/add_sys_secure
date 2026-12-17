@@ -1,0 +1,1 @@
+python tools/generer_jeu_synthetique.py --agents 150 --patients 2000 --jours 30 --acces 1000 --graine 42 --taux-anomalies 0.05 --reference 2026-12-01T00:00:00Z --seuil 50 --jours-inactivite 90

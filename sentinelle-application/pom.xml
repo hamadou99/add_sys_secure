@@ -127,6 +127,73 @@
           </execution>
         </executions>
       </plugin>
+      <!-- Les mesures de performance (@Tag("perf")) ne tournent que dans le profil perf. -->
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <groups>${tests.groupes}</groups>
+          <excludedGroups>${tests.groupes-exclus}</excludedGroups>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
+
+  <properties>
+    <tests.groupes></tests.groupes>
+    <tests.groupes-exclus>perf</tests.groupes-exclus>
+    <perf.jeu>${project.build.directory}/synthetique</perf.jeu>
+  </properties>
+
+  <profiles>
+    <!-- L4.3 : mesure d'ENF-01 (docs/02) sur le jeu synthétique de 100 000 accès, hors CI standard.
+         ./mvnw -pl sentinelle-application -am -Pperf test
+         Le jeu est généré par tools/generer_jeu_synthetique.py (python3) dans target/synthetique ;
+         le rapport est écrit dans docs/perf/AAAA-MM-JJ.md. -->
+    <profile>
+      <id>perf</id>
+      <properties>
+        <tests.groupes>perf</tests.groupes>
+        <tests.groupes-exclus></tests.groupes-exclus>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>${exec-maven-plugin.version}</version>
+            <executions>
+              <execution>
+                <id>jeu-synthetique</id>
+                <phase>generate-test-resources</phase>
+                <goals><goal>exec</goal></goals>
+                <configuration>
+                  <executable>python3</executable>
+                  <workingDirectory>${project.basedir}/..</workingDirectory>
+                  <arguments>
+                    <argument>tools/generer_jeu_synthetique.py</argument>
+                    <argument>--agents</argument><argument>1500</argument>
+                    <argument>--patients</argument><argument>60000</argument>
+                    <argument>--jours</argument><argument>30</argument>
+                    <argument>--acces</argument><argument>100000</argument>
+                    <argument>--graine</argument><argument>42</argument>
+                    <argument>--taux-anomalies</argument><argument>0.02</argument>
+                    <argument>--sortie</argument><argument>${perf.jeu}</argument>
+                  </arguments>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <includes><include>**/Benchmark*.java</include></includes>
+              <systemPropertyVariables>
+                <sentinelle.perf.jeu>${perf.jeu}</sentinelle.perf.jeu>
+              </systemPropertyVariables>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
