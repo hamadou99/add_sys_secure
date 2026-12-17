@@ -22,7 +22,8 @@ ARG REVISION=inconnue
 LABEL org.opencontainers.image.title="Sentinelle — application" \
       org.opencontainers.image.version="$VERSION" \
       org.opencontainers.image.revision="$REVISION" \
-      org.opencontainers.image.source="https://github.com/hamadou99/add_sys_secure"
+      org.opencontainers.image.source="https://github.com/hamadou99/add_sys_secure" \
+      org.opencontainers.image.licenses="LicenseRef-Proprietaire"
 RUN groupadd --system sentinelle && useradd --system --gid sentinelle --home-dir /var/lib/sentinelle sentinelle \
     && mkdir -p /var/lib/sentinelle/tdb2 /var/lib/sentinelle/lots /var/lib/sentinelle/sauvegardes \
     && chown -R sentinelle:sentinelle /var/lib/sentinelle

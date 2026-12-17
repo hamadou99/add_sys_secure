@@ -1,6 +1,7 @@
 {
   "name": "sentinelle-frontend",
   "private": true,
+  "license": "UNLICENSED",
   "version": "0.6.0",
   "type": "module",
   "scripts": {

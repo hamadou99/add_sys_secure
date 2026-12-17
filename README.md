@@ -49,7 +49,9 @@ sentinelle/
 
 ## Licence et confidentialité
 
-Code propriétaire, tous droits réservés (à confirmer). Aucune donnée réelle ne doit être versée dans ce dépôt.
+Logiciel propriétaire, tous droits réservés : voir [`LICENSE`](LICENSE). Aucune utilisation, copie ni distribution sans accord écrit du titulaire des droits. Les composants tiers restent soumis à leurs propres licences.
+
+Aucune donnée réelle ne doit être versée dans ce dépôt.
 
 ## Démarrer avec Claude Code
 

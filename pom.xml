@@ -11,6 +11,14 @@
   <name>Sentinelle</name>
   <description>Audit et gouvernance des accès aux données sensibles</description>
 
+  <licenses>
+    <license>
+      <name>Propriétaire, tous droits réservés</name>
+      <url>https://github.com/hamadou99/add_sys_secure/blob/main/LICENSE</url>
+      <distribution>manual</distribution>
+    </license>
+  </licenses>
+
   <modules>
     <module>sentinelle-semantique</module>
     <module>sentinelle-ingestion</module>

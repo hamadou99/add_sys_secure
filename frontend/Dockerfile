@@ -17,7 +17,8 @@ ARG REVISION=inconnue
 LABEL org.opencontainers.image.title="Sentinelle — interface" \
       org.opencontainers.image.version="$VERSION" \
       org.opencontainers.image.revision="$REVISION" \
-      org.opencontainers.image.source="https://github.com/hamadou99/add_sys_secure"
+      org.opencontainers.image.source="https://github.com/hamadou99/add_sys_secure" \
+      org.opencontainers.image.licenses="LicenseRef-Proprietaire"
 COPY frontend/deploy/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY frontend/deploy/securite.inc.template /etc/nginx/templates/securite.inc.template
 COPY --from=construction /src/frontend/dist /usr/share/nginx/html
