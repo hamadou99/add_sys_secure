@@ -43,7 +43,7 @@ Toute autre combinaison renvoie `409` (transition invalide) ou `403` (rôle insu
 ## 4. Auditer l'auditeur
 
 - Chaque lecture d'alerte (détail), consultation, export, transition, dépôt de lot, changement de paramètre et refus d'accès est écrit dans `journal_audit_outil`, par un `HandlerInterceptor` + des appels explicites dans les services.
-- Le journal est chaîné : `hachage = SHA-256(hachage_precedent ‖ horodatage ‖ utilisateur ‖ action ‖ ressource ‖ resultat)`. Un trigger PostgreSQL interdit `UPDATE` et `DELETE`. `GET /api/v1/journal-audit/verification` recalcule la chaîne.
+- Le journal est chaîné : `hachage = SHA-256(hachage_precedent ‖ horodatage ‖ utilisateur ‖ etablissement_code ‖ action ‖ ressource ‖ adresse_ip ‖ resultat)`, champs séparés par un saut de ligne (valeur absente = chaîne vide), horodatage ISO 8601 UTC à la microseconde ; la première entrée a pour précédent 64 zéros. Les écritures sont sérialisées par un verrou consultatif PostgreSQL. Un trigger PostgreSQL interdit `UPDATE`, `DELETE` et `TRUNCATE`. `GET /api/v1/journal-audit/verification` recalcule la chaîne.
 - Le compte applicatif PostgreSQL n'a que `INSERT, SELECT` sur cette table.
 
 ## 5. Protection technique
