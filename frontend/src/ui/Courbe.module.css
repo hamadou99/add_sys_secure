@@ -1,0 +1,112 @@
+.conteneur {
+  position: relative;
+}
+.svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.grille {
+  stroke: var(--ligne);
+  stroke-width: 1;
+}
+.axe {
+  fill: var(--encre-3);
+  font-size: 11px;
+  font-family: var(--police-texte);
+  font-variant-numeric: tabular-nums;
+}
+.ligne1 {
+  fill: none;
+  stroke: var(--serie-1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ligne2 {
+  fill: none;
+  stroke: var(--serie-2);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 5 4;
+}
+.aire {
+  fill: url(#courbe-degrade);
+}
+.reticule {
+  stroke: var(--encre-3);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.point1 {
+  fill: var(--surface);
+  stroke: var(--serie-1);
+  stroke-width: 2;
+}
+.point2 {
+  fill: var(--surface);
+  stroke: var(--serie-2);
+  stroke-width: 2;
+}
+.infobulle {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  min-width: 150px;
+  padding: 10px 12px;
+  border-radius: var(--r-s);
+  background: var(--surface);
+  border: 1px solid var(--ligne);
+  box-shadow: var(--ombre-2);
+  font-size: var(--t-s);
+  transform: translateX(-50%);
+}
+.infobulle strong {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 650;
+}
+.ligneInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  color: var(--encre-2);
+}
+.ligneInfo b {
+  color: var(--encre);
+  font-variant-numeric: tabular-nums;
+}
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-4);
+  font-size: var(--t-s);
+  color: var(--encre-2);
+}
+.cle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.trait1,
+.trait2 {
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--serie-1);
+}
+.trait2 {
+  border-top: 2px dashed var(--serie-2);
+}
+.basculeTableau {
+  border: 0;
+  background: none;
+  color: var(--primaire);
+  font-size: var(--t-s);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

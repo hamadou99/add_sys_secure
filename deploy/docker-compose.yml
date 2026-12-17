@@ -50,9 +50,14 @@ services:
     ports: [ "8080:8080" ]
 
   frontend:
-    build: { context: ../frontend }   # produit au lot 6
+    build: { context: .., dockerfile: frontend/Dockerfile }   # lot 6 ; client généré depuis api/
     depends_on: [ application ]
-    ports: [ "3000:80" ]
+    environment:
+      OIDC_AUTORITE: ${KEYCLOAK_URL_PUBLIQUE:-http://localhost:8180/auth}/realms/sentinelle
+      OIDC_CLIENT: sentinelle-web
+      OIDC_ORIGINE: ${KEYCLOAK_ORIGINE_PUBLIQUE:-http://localhost:8180}
+      API_AMONT: http://application:8080
+    ports: [ "3000:8080" ]   # URL de redirection déclarée pour sentinelle-web dans le realm
     profiles: [ "ui" ]
 
 volumes:
