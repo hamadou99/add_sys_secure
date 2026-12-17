@@ -58,6 +58,7 @@ python tools/verifier_reference.py               # oracle sémantique (rdflib, p
 ./mvnw -pl sentinelle-ingestion -am -Pregenerer-reference generate-test-resources  # après un changement du mapping Python
 ./mvnw -q verify                                  # build + tests Java (Testcontainers : Docker requis)
 ./mvnw -pl sentinelle-semantique test             # tests du moteur seul
+./mvnw -pl sentinelle-application -am -Pperf test  # mesure ENF-01 sur 100 000 accès synthétiques → docs/perf/
 cd frontend && npm ci && npm test && npm run build
 cp .env.example .env                              # puis remplacer les valeurs
 docker compose --env-file .env -f deploy/docker-compose.yml up -d   # pile complète locale
