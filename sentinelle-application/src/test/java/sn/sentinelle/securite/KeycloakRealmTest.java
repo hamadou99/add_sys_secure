@@ -5,19 +5,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -26,9 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.wait.strategy.Wait;
-import org.testcontainers.images.builder.Transferable;
 import sn.sentinelle.IntegrationTest;
 
 /**
@@ -42,24 +33,10 @@ import sn.sentinelle.IntegrationTest;
  */
 class KeycloakRealmTest extends IntegrationTest {
 
-  private static final Path REALM = Path.of("..", "deploy", "keycloak", "realm-sentinelle.json");
-  private static final String MOT_DE_PASSE = "demo-a-changer";
-
-  static final GenericContainer<?> KEYCLOAK =
-      new GenericContainer<>("keycloak/keycloak:26.0")
-          .withCommand("start-dev", "--import-realm", "--http-relative-path=/auth")
-          .withEnv("KC_BOOTSTRAP_ADMIN_USERNAME", "admin")
-          .withEnv("KC_BOOTSTRAP_ADMIN_PASSWORD", "admin-de-test")
-          .withCopyToContainer(
-              Transferable.of(realmPourTest()), "/opt/keycloak/data/import/realm-sentinelle.json")
-          .withExposedPorts(8080)
-          .waitingFor(
-              Wait.forHttp("/auth/realms/sentinelle")
-                  .forStatusCode(200)
-                  .withStartupTimeout(Duration.ofMinutes(4)));
+  private static final String MOT_DE_PASSE = KeycloakDeTest.MOT_DE_PASSE;
 
   static {
-    KEYCLOAK.start();
+    KeycloakDeTest.demarrer();
   }
 
   @DynamicPropertySource
@@ -71,32 +48,11 @@ class KeycloakRealmTest extends IntegrationTest {
   }
 
   private static String racine() {
-    return "http://" + KEYCLOAK.getHost() + ":" + KEYCLOAK.getMappedPort(8080) + "/auth";
+    return KeycloakDeTest.racine();
   }
 
   private static String realm() {
     return racine() + "/realms/sentinelle";
-  }
-
-  private static byte[] realmPourTest() {
-    try {
-      ObjectMapper json = new ObjectMapper();
-      ObjectNode realm = (ObjectNode) json.readTree(Files.readAllBytes(REALM));
-      for (JsonNode client : realm.get("clients")) {
-        if (client.get("clientId").asText().equals("sentinelle-web")) {
-          ((ObjectNode) client).put("directAccessGrantsEnabled", true);
-        }
-      }
-      for (JsonNode utilisateur : realm.get("users")) {
-        ((ObjectNode) utilisateur).remove("requiredActions");
-        for (JsonNode cred : (ArrayNode) utilisateur.get("credentials")) {
-          ((ObjectNode) cred).put("temporary", false);
-        }
-      }
-      return json.writeValueAsBytes(realm);
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
   }
 
   private static JsonNode poster(String url, Map<String, String> formulaire) throws Exception {

@@ -8,6 +8,7 @@ Sentinelle traite des **métadonnées d'accès à des données de santé** : qui
 - Aucun nom de patient, aucune date de naissance, aucun contenu clinique : seule la **catégorie** de données consultée est connue.
 - Personnel : nom, service, rôles, dates d'arrivée et de départ. Nécessaire à l'attribuabilité.
 - Conservation paramétrable (défaut 24 mois), purge planifiée (EF-ADM-04).
+- Courriels (EF-REV-07, L7.1) : ni pseudonyme de patient, ni catégorie de données, ni nom de personne, ni commentaire de l'analyste ; seulement l'établissement, le code de détection, la date de l'événement et un lien vers Sentinelle, où l'accès est authentifié et journalisé. Un courriel par destinataire (aucune adresse n'est montrée aux autres). Les adresses sont lues dans Keycloak au moment de l'envoi (compte de service `sentinelle-annuaire`, lecture seule : `view-users`, `view-realm`) ; Sentinelle ne les stocke pas. Chaque envoi est journalisé (`NOTIFICATION`, nombre de destinataires, sans adresse).
 
 ## 2. Authentification et rôles
 

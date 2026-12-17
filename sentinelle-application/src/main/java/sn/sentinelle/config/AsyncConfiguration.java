@@ -17,6 +17,7 @@ public class AsyncConfiguration {
 
   public static final String POOL_INGESTION = "poolIngestion";
   public static final String POOL_DETECTION = "poolDetection";
+  public static final String POOL_NOTIFICATION = "poolNotification";
 
   @Bean(name = POOL_INGESTION)
   ThreadPoolTaskExecutor poolIngestion() {
@@ -37,6 +38,19 @@ public class AsyncConfiguration {
     pool.setMaxPoolSize(2);
     pool.setQueueCapacity(100);
     pool.setThreadNamePrefix("detection-");
+    pool.setWaitForTasksToCompleteOnShutdown(true);
+    pool.setAwaitTerminationSeconds(30);
+    return pool;
+  }
+
+  /** L7.1 : envoi des courriels, hors des transactions de la revue et des exécutions. */
+  @Bean(name = POOL_NOTIFICATION)
+  ThreadPoolTaskExecutor poolNotification() {
+    ThreadPoolTaskExecutor pool = new ThreadPoolTaskExecutor();
+    pool.setCorePoolSize(1);
+    pool.setMaxPoolSize(1);
+    pool.setQueueCapacity(1_000);
+    pool.setThreadNamePrefix("notification-");
     pool.setWaitForTasksToCompleteOnShutdown(true);
     pool.setAwaitTerminationSeconds(30);
     return pool;

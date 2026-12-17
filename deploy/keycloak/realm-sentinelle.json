@@ -136,6 +136,20 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "sentinelle-annuaire",
+      "name": "Annuaire Sentinelle",
+      "description": "Compte de service de l'application (L7.1) : lecture seule des utilisateurs, pour trouver l'adresse des destinataires des courriels",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${SENTINELLE_ANNUAIRE_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
     }
   ],
   "users": [
@@ -291,6 +305,20 @@
         ],
         "personne_id": [
           "P-INF-01"
+        ]
+      }
+    },
+    {
+      "username": "service-account-sentinelle-annuaire",
+      "enabled": true,
+      "serviceAccountClientId": "sentinelle-annuaire",
+      "realmRoles": [
+        "default-roles-sentinelle"
+      ],
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "view-realm"
         ]
       }
     }

@@ -1,6 +1,7 @@
 package sn.sentinelle.alerte;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,11 +10,14 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.apache.jena.rdf.model.Model;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sn.sentinelle.config.SentinelleProperties;
 import sn.sentinelle.detection.RapportExecution.CompteurAlertes;
+import sn.sentinelle.etablissement.Etablissement;
 import sn.sentinelle.etablissement.EtablissementRepository;
+import sn.sentinelle.notification.Notification;
 import sn.sentinelle.semantique.DefinitionDetection;
 import sn.sentinelle.semantique.Gravite;
 import sn.sentinelle.semantique.ResultatDetection;
@@ -26,16 +30,19 @@ public class AlerteService {
   private final EvenementAlerteRepository evenements;
   private final EtablissementRepository etablissements;
   private final SentinelleProperties proprietes;
+  private final ApplicationEventPublisher evenementsApplication;
 
   public AlerteService(
       AlerteRepository alertes,
       EvenementAlerteRepository evenements,
       EtablissementRepository etablissements,
-      SentinelleProperties proprietes) {
+      SentinelleProperties proprietes,
+      ApplicationEventPublisher evenementsApplication) {
     this.alertes = alertes;
     this.evenements = evenements;
     this.etablissements = etablissements;
     this.proprietes = proprietes;
+    this.evenementsApplication = evenementsApplication;
   }
 
   /**
@@ -54,6 +61,9 @@ public class AlerteService {
    *
    * <p>Un sujet présent sur plusieurs lignes (A06 : une ligne par jour) donne une seule alerte,
    * avec la ligne la plus récente.
+   *
+   * <p>Les alertes CRITIQUES nouvelles ou rouvertes donnent un courriel (EF-REV-07), envoyé après
+   * la validation de la transaction.
    */
   @Transactional
   public CompteurAlertes rapprocher(
@@ -83,11 +93,13 @@ public class AlerteService {
             .stream()
             .collect(Collectors.toMap(Alerte::getSujetIri, Function.identity()));
     Enrichisseur enrichisseur = new Enrichisseur(modele);
+    String codeEtablissement =
+        etablissements.findById(etablissementId).map(Etablissement::getCode).orElse(null);
     String referent =
-        etablissements
-            .findById(etablissementId)
-            .map(e -> proprietes.revue().referent(e.getCode(), detection.code()))
-            .orElse(null);
+        codeEtablissement == null
+            ? null
+            : proprietes.revue().referent(codeEtablissement, detection.code());
+    List<Notification.AlerteAssignee> critiques = new ArrayList<>();
     int nouvelles = 0;
     int connues = 0;
     for (ResultatDetection resultat : parSujet.values()) {
@@ -121,6 +133,7 @@ public class AlerteService {
         if (affectee) {
           evenementAffectation(alerte, maintenant);
         }
+        critique(alerte, critiques);
         nouvelles++;
       } else if (alerte.getStatut() == StatutAlerte.CLOTUREE) {
         if (reapparue(alerte, resultat)) {
@@ -139,6 +152,7 @@ public class AlerteService {
                   StatutAlerte.CLOTUREE,
                   StatutAlerte.NOUVELLE));
           affecter(alerte, referent, maintenant);
+          critique(alerte, critiques);
           nouvelles++;
         } else {
           connues++;
@@ -148,7 +162,18 @@ public class AlerteService {
         connues++;
       }
     }
+    if (!critiques.isEmpty() && codeEtablissement != null) {
+      evenementsApplication.publishEvent(
+          new Notification.AlertesCritiques(
+              codeEtablissement, detection.code(), detection.libelle(), critiques));
+    }
     return new CompteurAlertes(nouvelles, connues);
+  }
+
+  private static void critique(Alerte alerte, List<Notification.AlerteAssignee> critiques) {
+    if (alerte.getGravite() == Gravite.CRITIQUE) {
+      critiques.add(new Notification.AlerteAssignee(alerte.getId(), alerte.getAssigneeA()));
+    }
   }
 
   private void affecter(Alerte alerte, String referent, Instant maintenant) {

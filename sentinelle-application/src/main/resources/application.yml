@@ -53,6 +53,22 @@ sentinelle:
     # referents:
     #   demo: { dpo: dpo.demo, rssi: rssi.demo }
     referents: {}
+  # L7.1 : courriels (EF-REV-07). Le serveur SMTP se règle par les variables SPRING_MAIL_HOST,
+  # SPRING_MAIL_PORT, SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD, SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE ;
+  # sans SPRING_MAIL_HOST, aucun courriel n'est envoyé.
+  notifications:
+    expediteur: ${SENTINELLE_COURRIEL_EXPEDITEUR:}
+    url-interface: ${SENTINELLE_URL_INTERFACE:}
+  # Destinataires lus dans Keycloak par le compte de service du client sentinelle-annuaire.
+  annuaire:
+    url: ${SENTINELLE_ANNUAIRE_URL:}
+    realm: ${SENTINELLE_ANNUAIRE_REALM:sentinelle}
+    client-id: ${SENTINELLE_ANNUAIRE_CLIENT:sentinelle-annuaire}
+    client-secret: ${SENTINELLE_ANNUAIRE_SECRET:}
+  # L7.4 : purge des faits, alertes closes et lots au-delà de la durée de conservation de chaque
+  # établissement (EF-ADM-04). Par défaut chaque nuit à 2 h 30 (UTC).
+  purge:
+    cron: ${SENTINELLE_PURGE_CRON:0 30 2 * * *}
 
 management:
   endpoints:
