@@ -42,6 +42,19 @@ jobs:
         run: docker compose --env-file .env.example -f deploy/docker-compose.yml config -q
       - name: Construction de l'image de l'application
         run: docker build -f sentinelle-application/Dockerfile -t sentinelle-application:ci .
+      - name: Construction de l'image de l'interface
+        run: docker build -f frontend/Dockerfile -t sentinelle-interface:ci .
+      - name: Démarrage de l'image de l'interface
+        run: |
+          docker run -d --name interface -p 3000:8080 \
+            -e OIDC_AUTORITE=http://localhost:8180/realms/sentinelle -e OIDC_CLIENT=sentinelle-web \
+            -e OIDC_ORIGINE=http://localhost:8180 -e API_AMONT=http://127.0.0.1:8080 \
+            sentinelle-interface:ci
+          for i in $(seq 1 20); do curl -fs http://localhost:3000/config.json && break; sleep 1; done
+          curl -fsS http://localhost:3000/config.json | grep -q '"oidcAutorite":"http://localhost:8180/realms/sentinelle"'
+          curl -fsSI http://localhost:3000/ | grep -qi '^content-security-policy:'
+          curl -fsS http://localhost:3000/alertes | grep -q '<div id="racine">'
+          docker logs interface
 
   frontend:
     name: Interface
