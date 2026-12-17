@@ -18,7 +18,8 @@ import sn.sentinelle.detection.RegleDetection;
 import sn.sentinelle.detection.RegleDetectionRepository;
 import sn.sentinelle.etablissement.Etablissement;
 import sn.sentinelle.etablissement.EtablissementService;
-import sn.sentinelle.web.IntrouvableException;
+import sn.sentinelle.securite.PerimetreAlertes;
+import sn.sentinelle.securite.Utilisateur;
 
 /** Lecture des alertes (L3.8) : liste, détail, export CSV (EF-REV-01, EF-REV-02, EF-REV-08). */
 @Service
@@ -49,18 +50,21 @@ public class ConsultationAlertes {
   private final AlerteRepository alertes;
   private final EvenementAlerteRepository evenements;
   private final RegleDetectionRepository regles;
+  private final RevueAlertes revue;
 
   public ConsultationAlertes(
       EtablissementService etablissements,
       AlerteRecherche recherche,
       AlerteRepository alertes,
       EvenementAlerteRepository evenements,
-      RegleDetectionRepository regles) {
+      RegleDetectionRepository regles,
+      RevueAlertes revue) {
     this.etablissements = etablissements;
     this.recherche = recherche;
     this.alertes = alertes;
     this.evenements = evenements;
     this.regles = regles;
+    this.revue = revue;
   }
 
   /** Une page d'alertes, avec les libellés et les autres codes du même sujet. */
@@ -69,36 +73,47 @@ public class ConsultationAlertes {
 
   /** Une alerte, son libellé, son historique et les autres codes du même sujet. */
   public record DetailAlerte(
-      Alerte alerte, String libelle, List<String> autresCodes, List<EvenementAlerte> evenements) {}
+      Alerte alerte,
+      String libelle,
+      List<String> autresCodes,
+      List<EvenementAlerte> evenements,
+      Set<ActionRevue> actionsPossibles) {}
 
   @Transactional(readOnly = true)
   public PageAlertes rechercher(
-      String codeEtablissement, FiltreAlertes filtre, int page, int taille) {
+      String codeEtablissement,
+      FiltreAlertes filtre,
+      PerimetreAlertes perimetre,
+      int page,
+      int taille) {
     Etablissement etab = etablissements.trouver(codeEtablissement);
-    Page<Alerte> resultat = recherche.rechercher(etab.getId(), filtre, page, taille);
-    return new PageAlertes(resultat, libelles(), autresCodes(etab.getId(), resultat.getContent()));
+    Page<Alerte> resultat = recherche.rechercher(etab.getId(), filtre, perimetre, page, taille);
+    return new PageAlertes(
+        resultat, libelles(), autresCodes(etab.getId(), resultat.getContent(), perimetre));
   }
 
   @Transactional(readOnly = true)
-  public DetailAlerte detail(UUID id) {
-    Alerte alerte =
-        alertes
-            .findById(id)
-            .orElseThrow(() -> new IntrouvableException("Alerte introuvable : " + id));
+  public DetailAlerte detail(UUID id, Utilisateur utilisateur) {
+    Alerte alerte = revue.lisible(id, utilisateur);
     return new DetailAlerte(
         alerte,
         libelles().get(alerte.getCode()),
-        autresCodes(alerte.getEtablissementId(), List.of(alerte)).get(alerte.getId()),
-        evenements.findByAlerteIdOrderByHorodatageAscIdAsc(alerte.getId()));
+        autresCodes(
+                alerte.getEtablissementId(), List.of(alerte), PerimetreAlertes.lecture(utilisateur))
+            .get(alerte.getId()),
+        evenements.findByAlerteIdOrderByHorodatageAscIdAsc(alerte.getId()),
+        revue.actionsPossibles(alerte, utilisateur));
   }
 
   /**
    * Export CSV de la recherche (séparateur {@code ;}, UTF-8), {@value #EXPORT_MAX} lignes au plus.
    */
   @Transactional(readOnly = true)
-  public String exporter(String codeEtablissement, FiltreAlertes filtre) {
+  public String exporter(
+      String codeEtablissement, FiltreAlertes filtre, PerimetreAlertes perimetre) {
     Etablissement etab = etablissements.trouver(codeEtablissement);
-    List<Alerte> contenu = recherche.rechercher(etab.getId(), filtre, 0, EXPORT_MAX).getContent();
+    List<Alerte> contenu =
+        recherche.rechercher(etab.getId(), filtre, perimetre, 0, EXPORT_MAX).getContent();
     Map<String, String> libelles = libelles();
     StringWriter sortie = new StringWriter();
     CSVFormat format =
@@ -132,19 +147,30 @@ public class ConsultationAlertes {
     return sortie.toString();
   }
 
+  /** Libellé de chaque code du catalogue. */
+  @Transactional(readOnly = true)
+  public Map<String, String> libellesParCode() {
+    return libelles();
+  }
+
   private Map<String, String> libelles() {
     return regles.findAll().stream()
         .collect(Collectors.toMap(RegleDetection::getCode, RegleDetection::getLibelle));
   }
 
-  /** Pour chaque alerte, les codes des autres alertes portant sur le même sujet, triés. */
-  private Map<UUID, List<String>> autresCodes(UUID etablissementId, List<Alerte> page) {
+  /**
+   * Pour chaque alerte, les codes des autres alertes portant sur le même sujet, triés, dans le
+   * périmètre de l'utilisateur.
+   */
+  private Map<UUID, List<String>> autresCodes(
+      UUID etablissementId, List<Alerte> page, PerimetreAlertes perimetre) {
     if (page.isEmpty()) {
       return Map.of();
     }
     Set<String> sujets = page.stream().map(Alerte::getSujetIri).collect(Collectors.toSet());
     Map<String, Set<String>> codesParSujet =
         alertes.findByEtablissementIdAndSujetIriIn(etablissementId, sujets).stream()
+            .filter(a -> perimetre.admet(a.getCode()))
             .collect(
                 Collectors.groupingBy(
                     Alerte::getSujetIri,

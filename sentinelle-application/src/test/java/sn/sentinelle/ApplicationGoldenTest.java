@@ -31,6 +31,8 @@ import sn.sentinelle.alerte.AlerteRepository;
 import sn.sentinelle.config.SentinelleProperties;
 import sn.sentinelle.etablissement.EtablissementRepository;
 import sn.sentinelle.ingestion.IriPivot;
+import sn.sentinelle.securite.Role;
+import sn.sentinelle.securite.WithMockJwt;
 
 /**
  * L3.9 : jeu doré « échantillon » à travers toute l'application. Établissement {@code demo}, dépôt
@@ -40,6 +42,9 @@ import sn.sentinelle.ingestion.IriPivot;
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+@WithMockJwt(
+    roles = {Role.ADMIN_PLATEFORME, Role.ADMIN_ETABLISSEMENT, Role.AUDITEUR},
+    etablissements = {"demo"})
 class ApplicationGoldenTest extends IntegrationTest {
 
   static final String ETAB = "demo";
@@ -121,6 +126,19 @@ class ApplicationGoldenTest extends IntegrationTest {
   void alertesIdentiquesALOracle() {
     assertThat(premiere.get("statut").asText()).as(premiere.toString()).isEqualTo("TERMINEE");
     assertThat(alertesEnBase()).isEqualTo(new TreeMap<>(ATTENDU));
+  }
+
+  @Test
+  @Order(1)
+  @DisplayName("EF-REV-06 nouvelles alertes affectées au DPO (volet A) et au RSSI (volet B)")
+  void affectationAutomatique() {
+    assertThat(alertes.findByEtablissementId(etab))
+        .isNotEmpty()
+        .allSatisfy(
+            a ->
+                assertThat(a.getAssigneeA())
+                    .as(a.getCode())
+                    .isEqualTo(a.getCode().startsWith("A") ? "dpo.demo" : "rssi.demo"));
   }
 
   @Test

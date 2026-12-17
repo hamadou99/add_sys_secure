@@ -16,12 +16,17 @@ services:
       retries: 10
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0
+    # Image officielle, aussi publiée sur Docker Hub (quay.io/keycloak/keycloak est la même).
+    image: keycloak/keycloak:26.0
     command: [ "start-dev", "--import-realm", "--http-relative-path=/auth" ]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?définir KEYCLOAK_ADMIN_PASSWORD dans .env}
-    volumes: [ "./keycloak:/opt/keycloak/data/import:ro" ]   # realm-sentinelle.json produit au lot 5 (L5.1)
+      # URL publique : celle que voient le navigateur et l'émetteur (iss) des jetons. Les appels
+      # internes (application → keycloak:8080) gardent leur propre adresse.
+      KC_HOSTNAME: ${KEYCLOAK_URL_PUBLIQUE:-http://localhost:8180/auth}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    volumes: [ "./keycloak:/opt/keycloak/data/import:ro" ]   # realm d'exemple (L5.1), utilisateurs fictifs
     ports: [ "8180:8080" ]
 
   application:
@@ -33,7 +38,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-sentinelle}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-sentinelle}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/auth/realms/sentinelle
+      # Jetons : émetteur = URL publique de Keycloak ; clés lues par le réseau interne.
+      SENTINELLE_OIDC_EMETTEUR: ${KEYCLOAK_URL_PUBLIQUE:-http://localhost:8180/auth}/realms/sentinelle
+      SENTINELLE_OIDC_CLES: http://keycloak:8080/auth/realms/sentinelle/protocol/openid-connect/certs
       SENTINELLE_CLE_MAITRE: ${SENTINELLE_CLE_MAITRE:?définir SENTINELLE_CLE_MAITRE dans .env}
       SENTINELLE_IRI_BASE: ${SENTINELLE_IRI_BASE:-https://sentinelle.example/id/}
       SENTINELLE_DETECTION_CRON: ${SENTINELLE_DETECTION_CRON:-0 5 * * * *}

@@ -17,8 +17,14 @@ import org.springframework.http.MediaType;
 import sn.sentinelle.IntegrationTest;
 import sn.sentinelle.JeuEchantillon;
 import sn.sentinelle.etablissement.EtablissementService;
+import sn.sentinelle.securite.Role;
+import sn.sentinelle.securite.WithMockJwt;
 
 /** L3.6 : une exécution à la fois par établissement ; la seconde demande reçoit 409. */
+@WithMockJwt(
+    nom = "admin.conc",
+    roles = {Role.ADMIN_PLATEFORME, Role.ADMIN_ETABLISSEMENT},
+    etablissements = {"conc-a", "conc-b", "conc-planifie", "conc-occupe"})
 class ExecutionConcurrenceTest extends IntegrationTest {
 
   @Autowired private VerrouExecution verrou;
@@ -58,7 +64,7 @@ class ExecutionConcurrenceTest extends IntegrationTest {
             mvc.perform(post("/api/v1/etablissements/conc-a/executions"))
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.statut").value("EN_COURS"))
-                .andExpect(jsonPath("$.declencheePar").value("anonyme"))
+                .andExpect(jsonPath("$.declencheePar").value("admin.conc"))
                 .andReturn());
     JsonNode finie = attendreFin("conc-a", lancee.get("id").asText());
     assertThat(finie.get("statut").asText()).isEqualTo("TERMINEE");

@@ -3,6 +3,7 @@ package sn.sentinelle.alerte;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -10,30 +11,39 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import sn.sentinelle.api.AlertesApi;
+import sn.sentinelle.api.modele.Action;
 import sn.sentinelle.api.modele.AlerteDetail;
 import sn.sentinelle.api.modele.AlerteDetailAllOfEvenements;
+import sn.sentinelle.api.modele.AlerteProfessionnel;
 import sn.sentinelle.api.modele.AlerteResume;
 import sn.sentinelle.api.modele.Gravite;
+import sn.sentinelle.api.modele.MoiAlertesAlerteIdJustificationPostRequest;
 import sn.sentinelle.api.modele.PageAlertes;
 import sn.sentinelle.api.modele.Qualification;
 import sn.sentinelle.api.modele.StatutAlerte;
+import sn.sentinelle.api.modele.Transition;
 import sn.sentinelle.config.SentinelleProperties;
 import sn.sentinelle.ingestion.IriPivot;
 import sn.sentinelle.lot.LotController;
+import sn.sentinelle.securite.PerimetreAlertes;
 import sn.sentinelle.web.InvalideException;
+import sn.sentinelle.web.UtilisateurCourant;
 
 /**
- * Routes de lecture des alertes (L3.8). Les transitions et « Mes alertes » arrivent au lot 5 (L5.3,
- * L5.4) : les méthodes par défaut de {@link AlertesApi} répondent {@code 501} d'ici là.
+ * Routes des alertes : lecture (L3.8), limitée au périmètre du rôle (L5.2) ; circuit de revue et «
+ * Mes alertes » (L5.4). Les rôles admis sur chaque route sont fixés par {@code MatriceAcces}.
  */
 @RestController
 public class AlerteController implements AlertesApi {
 
   private final ConsultationAlertes consultation;
+  private final RevueAlertes revue;
   private final SentinelleProperties proprietes;
 
-  public AlerteController(ConsultationAlertes consultation, SentinelleProperties proprietes) {
+  public AlerteController(
+      ConsultationAlertes consultation, RevueAlertes revue, SentinelleProperties proprietes) {
     this.consultation = consultation;
+    this.revue = revue;
     this.proprietes = proprietes;
   }
 
@@ -65,7 +75,8 @@ public class AlerteController implements AlertesApi {
             service,
             regrouperParSujet,
             tri);
-    ConsultationAlertes.PageAlertes resultat = consultation.rechercher(etab, filtre, page, taille);
+    ConsultationAlertes.PageAlertes resultat =
+        consultation.rechercher(etab, filtre, perimetre(), page, taille);
     return ResponseEntity.ok(
         new PageAlertes()
             .contenu(
@@ -107,7 +118,7 @@ public class AlerteController implements AlertesApi {
             service,
             regrouperParSujet,
             tri);
-    String csv = consultation.exporter(etab, filtre);
+    String csv = consultation.exporter(etab, filtre, perimetre());
     return ResponseEntity.ok()
         .contentType(new MediaType("text", "csv", java.nio.charset.StandardCharsets.UTF_8))
         .header(
@@ -118,7 +129,60 @@ public class AlerteController implements AlertesApi {
 
   @Override
   public ResponseEntity<AlerteDetail> alertesAlerteIdGet(UUID alerteId) {
-    ConsultationAlertes.DetailAlerte d = consultation.detail(alerteId);
+    return ResponseEntity.ok(detail(alerteId));
+  }
+
+  @Override
+  public ResponseEntity<AlerteDetail> alertesAlerteIdTransitionsPost(
+      UUID alerteId, Transition transition) {
+    revue.appliquer(
+        alerteId,
+        ActionRevue.valueOf(transition.getAction().getValue()),
+        transition.getVersion(),
+        new AlerteWorkflow.Saisie(
+            transition.getCommentaire(),
+            transition.getQualification() == null
+                ? null
+                : sn.sentinelle.alerte.Qualification.valueOf(
+                    transition.getQualification().getValue()),
+            transition.getAssignee()),
+        UtilisateurCourant.exiger());
+    return ResponseEntity.ok(detail(alerteId));
+  }
+
+  @Override
+  public ResponseEntity<List<AlerteProfessionnel>> moiAlertesGet() {
+    Map<String, String> libelles = consultation.libellesParCode();
+    return ResponseEntity.ok(
+        revue.mesAlertes(UtilisateurCourant.exiger()).stream()
+            .map(
+                p -> {
+                  Alerte a = p.alerte();
+                  // Vue restreinte (docs/07 §2) : ni preuve technique, ni historique.
+                  return new AlerteProfessionnel()
+                      .id(a.getId())
+                      .libelle(libelles.get(a.getCode()))
+                      .horodatageEvenement(LotController.odt(a.getHorodatageEvenement()))
+                      .details(a.getDetails())
+                      .statut(StatutAlerte.fromValue(a.getStatut().name()))
+                      .demandeLe(
+                          p.demande() == null
+                              ? null
+                              : LotController.odt(p.demande().getHorodatage()))
+                      .messageDemande(p.demande() == null ? null : p.demande().getContenu());
+                })
+            .toList());
+  }
+
+  @Override
+  public ResponseEntity<Void> moiAlertesAlerteIdJustificationPost(
+      UUID alerteId, MoiAlertesAlerteIdJustificationPostRequest requete) {
+    revue.repondre(alerteId, requete.getTexte(), UtilisateurCourant.exiger());
+    return ResponseEntity.ok().build();
+  }
+
+  private AlerteDetail detail(UUID alerteId) {
+    ConsultationAlertes.DetailAlerte d = consultation.detail(alerteId, UtilisateurCourant.exiger());
     Alerte a = d.alerte();
     AlerteDetail dto =
         new AlerteDetail()
@@ -142,8 +206,11 @@ public class AlerteController implements AlertesApi {
             .preuve(new java.util.LinkedHashMap<>(a.getPreuve()))
             .premiereDetectionLe(LotController.odt(a.getPremiereDetectionLe()))
             .derniereDetectionLe(LotController.odt(a.getDerniereDetectionLe()))
-            // TODO(L5.3) : actions calculées par AlerteWorkflow pour l'utilisateur courant.
-            .actionsPossibles(List.of())
+            .actionsPossibles(
+                d.actionsPossibles().stream()
+                    .filter(x -> x != ActionRevue.REPONDRE)
+                    .map(x -> Action.fromValue(x.name()))
+                    .toList())
             .evenements(
                 d.evenements().stream()
                     .map(
@@ -159,7 +226,11 @@ public class AlerteController implements AlertesApi {
                                     e.getStatutApres() == null ? null : e.getStatutApres().name()))
                     .toList())
             .version(Math.toIntExact(a.getVersion()));
-    return ResponseEntity.ok(dto);
+    return dto;
+  }
+
+  private static PerimetreAlertes perimetre() {
+    return PerimetreAlertes.lecture(UtilisateurCourant.exiger());
   }
 
   static AlerteResume resume(Alerte a, String libelle, List<String> autresCodes) {

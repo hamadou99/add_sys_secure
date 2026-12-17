@@ -13,10 +13,15 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import sn.sentinelle.IntegrationTest;
 import sn.sentinelle.JeuEchantillon;
+import sn.sentinelle.securite.Role;
+import sn.sentinelle.securite.WithMockJwt;
 import sn.sentinelle.semantique.ActifsSemantiques;
 import sn.sentinelle.semantique.DefinitionDetection;
 
 /** L3.5 : catalogue synchronisé au démarrage ; EF-DET-05 : paramètres par établissement. */
+@WithMockJwt(
+    roles = {Role.ADMIN_PLATEFORME, Role.ADMIN_ETABLISSEMENT},
+    etablissements = {"regles", "regles-invalides"})
 class CatalogueReglesTest extends IntegrationTest {
 
   @Autowired private RegleDetectionRepository regles;

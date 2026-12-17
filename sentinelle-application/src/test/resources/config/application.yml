@@ -6,3 +6,7 @@ sentinelle:
   lots: ${java.io.tmpdir}/sentinelle-tests/${random.uuid}/lots
   detection:
     cron: "-"
+  # EF-REV-06 : référents de l'établissement du jeu doré (ApplicationGoldenTest).
+  revue:
+    referents:
+      demo: { dpo: dpo.demo, rssi: rssi.demo }

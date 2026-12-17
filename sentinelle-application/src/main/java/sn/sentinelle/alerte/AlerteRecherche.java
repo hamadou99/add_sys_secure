@@ -17,6 +17,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import sn.sentinelle.securite.PerimetreAlertes;
 import sn.sentinelle.semantique.Gravite;
 
 /**
@@ -33,19 +34,26 @@ public class AlerteRecherche {
   }
 
   @Transactional(readOnly = true)
-  public Page<Alerte> rechercher(UUID etablissementId, FiltreAlertes filtre, int page, int taille) {
+  public Page<Alerte> rechercher(
+      UUID etablissementId,
+      FiltreAlertes filtre,
+      PerimetreAlertes perimetre,
+      int page,
+      int taille) {
     CriteriaBuilder cb = em.getCriteriaBuilder();
 
     CriteriaQuery<Long> compte = cb.createQuery(Long.class);
     Root<Alerte> rc = compte.from(Alerte.class);
-    compte.select(cb.count(rc)).where(predicats(cb, compte, rc, etablissementId, filtre));
+    compte
+        .select(cb.count(rc))
+        .where(predicats(cb, compte, rc, etablissementId, filtre, perimetre));
     long total = em.createQuery(compte).getSingleResult();
 
     CriteriaQuery<Alerte> requete = cb.createQuery(Alerte.class);
     Root<Alerte> a = requete.from(Alerte.class);
     requete
         .select(a)
-        .where(predicats(cb, requete, a, etablissementId, filtre))
+        .where(predicats(cb, requete, a, etablissementId, filtre, perimetre))
         .orderBy(ordre(cb, a, filtre.tri()));
     List<Alerte> contenu =
         em.createQuery(requete)
@@ -60,14 +68,17 @@ public class AlerteRecherche {
       CriteriaQuery<?> requete,
       Root<Alerte> a,
       UUID etablissementId,
-      FiltreAlertes filtre) {
-    List<Predicate> p = new ArrayList<>(filtres(cb, a, etablissementId, filtre));
+      FiltreAlertes filtre,
+      PerimetreAlertes perimetre) {
+    List<Predicate> p =
+        new ArrayList<>(filtres(cb, requete, a, etablissementId, filtre, perimetre));
     if (filtre.regrouperParSujet()) {
       // Représentant du sujet : aucune autre alerte du même sujet, retenue par les mêmes filtres,
       // n'est plus grave (ou aussi grave avec un code plus petit).
       Subquery<Integer> mieux = requete.subquery(Integer.class);
       Root<Alerte> o = mieux.from(Alerte.class);
-      List<Predicate> q = new ArrayList<>(filtres(cb, o, etablissementId, filtre));
+      List<Predicate> q =
+          new ArrayList<>(filtres(cb, requete, o, etablissementId, filtre, perimetre));
       q.add(cb.equal(o.get("sujetIri"), a.get("sujetIri")));
       Expression<Integer> rangO = rangGravite(cb, o);
       Expression<Integer> rangA = rangGravite(cb, a);
@@ -84,9 +95,16 @@ public class AlerteRecherche {
   }
 
   private static List<Predicate> filtres(
-      CriteriaBuilder cb, Root<Alerte> a, UUID etablissementId, FiltreAlertes f) {
+      CriteriaBuilder cb,
+      CriteriaQuery<?> requete,
+      Root<Alerte> a,
+      UUID etablissementId,
+      FiltreAlertes f,
+      PerimetreAlertes perimetre) {
     List<Predicate> p = new ArrayList<>();
     p.add(cb.equal(a.get("etablissementId"), etablissementId));
+    // L5.2 : périmètre du rôle, dans la requête SQL (docs/07 §2).
+    p.add(perimetre.<Alerte>specification().toPredicate(a, requete, cb));
     if (!f.codes().isEmpty()) {
       p.add(a.get("code").in(f.codes()));
     }

@@ -11,7 +11,9 @@ import java.util.stream.Collectors;
 import org.apache.jena.rdf.model.Model;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sn.sentinelle.config.SentinelleProperties;
 import sn.sentinelle.detection.RapportExecution.CompteurAlertes;
+import sn.sentinelle.etablissement.EtablissementRepository;
 import sn.sentinelle.semantique.DefinitionDetection;
 import sn.sentinelle.semantique.Gravite;
 import sn.sentinelle.semantique.ResultatDetection;
@@ -22,10 +24,18 @@ public class AlerteService {
 
   private final AlerteRepository alertes;
   private final EvenementAlerteRepository evenements;
+  private final EtablissementRepository etablissements;
+  private final SentinelleProperties proprietes;
 
-  public AlerteService(AlerteRepository alertes, EvenementAlerteRepository evenements) {
+  public AlerteService(
+      AlerteRepository alertes,
+      EvenementAlerteRepository evenements,
+      EtablissementRepository etablissements,
+      SentinelleProperties proprietes) {
     this.alertes = alertes;
     this.evenements = evenements;
+    this.etablissements = etablissements;
+    this.proprietes = proprietes;
   }
 
   /**
@@ -39,8 +49,11 @@ public class AlerteService {
    *       l'horodatage de l'événement est postérieur à la dernière clôture ; sinon inchangée.
    * </ul>
    *
-   * Un sujet présent sur plusieurs lignes (A06 : une ligne par jour) donne une seule alerte, avec
-   * la ligne la plus récente.
+   * Une alerte nouvelle ou rouverte sans assignation est affectée au référent de l'établissement
+   * (EF-REV-06, {@code sentinelle.revue.referents}) : volet A au DPO, volet B au RSSI.
+   *
+   * <p>Un sujet présent sur plusieurs lignes (A06 : une ligne par jour) donne une seule alerte,
+   * avec la ligne la plus récente.
    */
   @Transactional
   public CompteurAlertes rapprocher(
@@ -70,6 +83,11 @@ public class AlerteService {
             .stream()
             .collect(Collectors.toMap(Alerte::getSujetIri, Function.identity()));
     Enrichisseur enrichisseur = new Enrichisseur(modele);
+    String referent =
+        etablissements
+            .findById(etablissementId)
+            .map(e -> proprietes.revue().referent(e.getCode(), detection.code()))
+            .orElse(null);
     int nouvelles = 0;
     int connues = 0;
     for (ResultatDetection resultat : parSujet.values()) {
@@ -77,15 +95,20 @@ public class AlerteService {
       if (alerte == null) {
         Constat constat = enrichisseur.constat(detection, resultat, parametres);
         alerte =
-            alertes.save(
-                new Alerte(
-                    etablissementId,
-                    detection.code(),
-                    resultat.sujet(),
-                    constat,
-                    gravite,
-                    executionId,
-                    maintenant));
+            new Alerte(
+                etablissementId,
+                detection.code(),
+                resultat.sujet(),
+                constat,
+                gravite,
+                executionId,
+                maintenant);
+        // Assignée avant l'insertion : une alerte nouvelle reste en version 0.
+        boolean affectee = referent != null;
+        if (affectee) {
+          alerte.assigner(referent);
+        }
+        alerte = alertes.save(alerte);
         evenements.save(
             new EvenementAlerte(
                 alerte.getId(),
@@ -95,6 +118,9 @@ public class AlerteService {
                 null,
                 null,
                 StatutAlerte.NOUVELLE));
+        if (affectee) {
+          evenementAffectation(alerte, maintenant);
+        }
         nouvelles++;
       } else if (alerte.getStatut() == StatutAlerte.CLOTUREE) {
         if (reapparue(alerte, resultat)) {
@@ -112,6 +138,7 @@ public class AlerteService {
                   "Événement postérieur à la clôture : alerte rouverte.",
                   StatutAlerte.CLOTUREE,
                   StatutAlerte.NOUVELLE));
+          affecter(alerte, referent, maintenant);
           nouvelles++;
         } else {
           connues++;
@@ -122,6 +149,26 @@ public class AlerteService {
       }
     }
     return new CompteurAlertes(nouvelles, connues);
+  }
+
+  private void affecter(Alerte alerte, String referent, Instant maintenant) {
+    if (referent == null || alerte.getAssigneeA() != null) {
+      return;
+    }
+    alerte.assigner(referent);
+    evenementAffectation(alerte, maintenant);
+  }
+
+  private void evenementAffectation(Alerte alerte, Instant maintenant) {
+    evenements.save(
+        new EvenementAlerte(
+            alerte.getId(),
+            TypeEvenement.ASSIGNATION,
+            EvenementAlerte.SENTINELLE,
+            maintenant,
+            "Affectation automatique à " + alerte.getAssigneeA() + ".",
+            alerte.getStatut(),
+            alerte.getStatut()));
   }
 
   private boolean reapparue(Alerte alerte, ResultatDetection resultat) {

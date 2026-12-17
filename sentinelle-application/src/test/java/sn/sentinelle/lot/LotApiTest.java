@@ -22,9 +22,25 @@ import sn.sentinelle.IntegrationTest;
 import sn.sentinelle.JeuEchantillon;
 import sn.sentinelle.config.SentinelleProperties;
 import sn.sentinelle.ingestion.TypeFichier;
+import sn.sentinelle.securite.Role;
+import sn.sentinelle.securite.WithMockJwt;
 import sn.sentinelle.semantique.MagasinFaits;
 
 /** L3.4 : dépôt, empreinte, refus des doublons, traitement asynchrone, rapport, statuts. */
+@WithMockJwt(
+    nom = "admin.lot",
+    roles = {Role.ADMIN_PLATEFORME, Role.ADMIN_ETABLISSEMENT},
+    etablissements = {
+      "lot-ok",
+      "lot-doublon",
+      "lot-nom-patient",
+      "lot-rejets",
+      "lot-fhir",
+      "lot-qualite",
+      "lot-a",
+      "lot-b",
+      "lot-depot"
+    })
 class LotApiTest extends IntegrationTest {
 
   private static final String SERVICES =
@@ -54,7 +70,7 @@ class LotApiTest extends IntegrationTest {
     assertThat(lot.get("nbLignes").asInt()).isEqualTo(2);
     assertThat(lot.get("nbRejets").asInt()).isZero();
     assertThat(lot.get("nbTriplets").asInt()).isPositive();
-    assertThat(lot.get("deposePar").asText()).isEqualTo("anonyme");
+    assertThat(lot.get("deposePar").asText()).isEqualTo("admin.lot");
     assertThat(lot.get("termineLe").asText()).isNotBlank();
     assertThat(lot.get("empreinteSha256").asText())
         .isEqualTo(
@@ -229,7 +245,8 @@ class LotApiTest extends IntegrationTest {
             proprietes.tdb2(),
             proprietes.lots(),
             new SentinelleProperties.Ingestion(0.05, depot, 1000),
-            proprietes.detection());
+            proprietes.detection(),
+            proprietes.revue());
 
     new RepertoireSurveille(ingestion, avecDepot).examiner();
 

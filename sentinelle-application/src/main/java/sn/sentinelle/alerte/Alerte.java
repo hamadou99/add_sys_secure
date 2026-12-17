@@ -125,6 +125,20 @@ public class Alerte {
     copier(constat, gravite, executionId, maintenant);
   }
 
+  /** Applique une transition du circuit de revue ({@link AlerteWorkflow}). */
+  void transiter(StatutAlerte vers, Qualification qualificationCloture) {
+    if (vers == StatutAlerte.CLOTUREE && statut != StatutAlerte.CLOTUREE) {
+      this.qualification = qualificationCloture;
+    } else if (statut == StatutAlerte.CLOTUREE && vers != StatutAlerte.CLOTUREE) {
+      this.qualification = null;
+    }
+    this.statut = vers;
+  }
+
+  void assigner(String utilisateur) {
+    this.assigneeA = tronquer(utilisateur, 120);
+  }
+
   private void copier(Constat constat, Gravite gravite, UUID executionId, Instant maintenant) {
     this.sujetType = constat.sujetType();
     this.sujetIdSource = tronquer(constat.sujetIdSource(), 120);
