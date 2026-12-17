@@ -1,0 +1,10 @@
+# À ajouter seulement si les courriels (L7.1) doivent partir vers un serveur SMTP hors de la
+# machine : l'application rejoint alors un réseau avec sortie. Toutes les autres briques restent
+# sur le réseau interne.
+#   docker compose -f docker-compose.yml -f docker-compose.smtp.yml up -d
+services:
+  application:
+    networks: [ interne, sortie ]
+
+networks:
+  sortie: {}

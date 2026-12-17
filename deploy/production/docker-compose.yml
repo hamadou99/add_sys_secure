@@ -1,0 +1,196 @@
+# Pile de production du pilote (L8.1, L8.2). Guide : docs/exploitation/installation.md.
+#
+#   cd deploy/production && cp env.exemple .env   # puis remplacer toutes les valeurs
+#   docker compose up -d
+#
+# - Images figées par SENTINELLE_VERSION (publiées par .github/workflows/publication.yml, ou
+#   chargées depuis le paquet hors ligne : paquet-hors-ligne.sh).
+# - Réseau « interne » sans aucune sortie (internal: true) : seul le relais TLS est joignable de
+#   l'extérieur, et aucun service ne peut appeler Internet (ENF-06). Pour un serveur SMTP, ajouter
+#   docker-compose.smtp.yml.
+# - Systèmes de fichiers en lecture seule, sauf volumes de données (docs/07 §5).
+# - Sauvegardes chaque nuit : TDB2 par l'application, PostgreSQL et lots par le service
+#   « sauvegarde », dans SENTINELLE_SAUVEGARDES (répertoire de l'hôte).
+name: sentinelle
+
+x-image-application: &image-application
+  image: ${SENTINELLE_REGISTRE:-ghcr.io/hamadou99}/sentinelle-application:${SENTINELLE_VERSION:?définir SENTINELLE_VERSION dans .env}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: postgres
+      # Lus seulement à la première initialisation (postgres/01-comptes.sh).
+      SENTINELLE_PROPRIETAIRE_MOT_DE_PASSE: ${SENTINELLE_PROPRIETAIRE_MOT_DE_PASSE:?définir SENTINELLE_PROPRIETAIRE_MOT_DE_PASSE}
+      SENTINELLE_APPLICATION_MOT_DE_PASSE: ${SENTINELLE_APPLICATION_MOT_DE_PASSE:?définir SENTINELLE_APPLICATION_MOT_DE_PASSE}
+      KEYCLOAK_DB_MOT_DE_PASSE: ${KEYCLOAK_DB_MOT_DE_PASSE:?définir KEYCLOAK_DB_MOT_DE_PASSE}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres:/docker-entrypoint-initdb.d:ro
+    networks: [ interne ]
+    shm_size: 256mb
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d sentinelle" ]
+      interval: 5s
+      retries: 20
+
+  keycloak:
+    image: keycloak/keycloak:26.0
+    restart: unless-stopped
+    command: [ "start", "--import-realm" ]
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_MOT_DE_PASSE}
+      KC_HTTP_ENABLED: "true"          # TLS terminé par le relais ; réseau interne seulement
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_PROXY_HEADERS: xforwarded
+      KC_HOSTNAME: https://${SENTINELLE_HOTE:?définir SENTINELLE_HOTE}${SENTINELLE_PORT_HTTPS_SUFFIXE:-}/auth
+      KC_HOSTNAME_ADMIN: https://localhost:${SENTINELLE_PORT_ADMIN:-9443}/auth
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+      # Compte d'administration initial (première création du realm master seulement).
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?définir KEYCLOAK_ADMIN_PASSWORD}
+      # Substitués dans le realm importé (keycloak/realm-sentinelle.json).
+      SENTINELLE_URL_PUBLIQUE: https://${SENTINELLE_HOTE}${SENTINELLE_PORT_HTTPS_SUFFIXE:-}
+      SENTINELLE_ANNUAIRE_SECRET: ${SENTINELLE_ANNUAIRE_SECRET:?définir SENTINELLE_ANNUAIRE_SECRET}
+      SENTINELLE_DEMO_SECRET: ${SENTINELLE_DEMO_SECRET:-}
+    volumes:
+      # Realm sans utilisateur fictif ; ./keycloak-demo pour une machine de démonstration (L8.5).
+      - ${SENTINELLE_REALM:-./keycloak}:/opt/keycloak/data/import:ro
+    networks: [ interne ]
+
+  # Migration du schéma par le compte propriétaire, puis droits du compte de l'application
+  # (afterMigrate.sql). Tourne à chaque « up » et s'arrête ; l'application attend sa réussite.
+  migration:
+    <<: *image-application
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+    entrypoint: [ "java", "-cp", "/opt/sentinelle/app.jar",
+                  "-Dloader.main=sn.sentinelle.exploitation.Migration",
+                  "org.springframework.boot.loader.launch.PropertiesLauncher" ]
+    environment:
+      SENTINELLE_MIGRATION_URL: jdbc:postgresql://postgres:5432/sentinelle
+      SENTINELLE_MIGRATION_UTILISATEUR: sentinelle_proprietaire
+      SENTINELLE_MIGRATION_MOT_DE_PASSE: ${SENTINELLE_PROPRIETAIRE_MOT_DE_PASSE}
+      SENTINELLE_ROLE_APPLICATION: sentinelle_application
+    read_only: true
+    networks: [ interne ]
+
+  application:
+    <<: *image-application
+    restart: unless-stopped
+    depends_on:
+      migration: { condition: service_completed_successfully }
+      keycloak: { condition: service_started }
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sentinelle
+      # Compte restreint : INSERT et SELECT seulement sur le journal d'audit (docs/07 §4).
+      SPRING_DATASOURCE_USERNAME: sentinelle_application
+      SPRING_DATASOURCE_PASSWORD: ${SENTINELLE_APPLICATION_MOT_DE_PASSE}
+      SPRING_FLYWAY_ENABLED: "false"
+      SENTINELLE_OIDC_EMETTEUR: https://${SENTINELLE_HOTE}${SENTINELLE_PORT_HTTPS_SUFFIXE:-}/auth/realms/sentinelle
+      SENTINELLE_OIDC_CLES: http://keycloak:8080/auth/realms/sentinelle/protocol/openid-connect/certs
+      SENTINELLE_CLE_MAITRE: ${SENTINELLE_CLE_MAITRE:?définir SENTINELLE_CLE_MAITRE}
+      SENTINELLE_CLE_MAITRE_PRECEDENTE: ${SENTINELLE_CLE_MAITRE_PRECEDENTE:-}
+      SENTINELLE_IRI_BASE: ${SENTINELLE_IRI_BASE:-https://sentinelle.example/id/}
+      SENTINELLE_DETECTION_CRON: ${SENTINELLE_DETECTION_CRON:-0 5 * * * *}
+      SENTINELLE_PURGE_CRON: ${SENTINELLE_PURGE_CRON:-0 30 2 * * *}
+      SENTINELLE_TDB2_REPERTOIRE: /var/lib/sentinelle/tdb2
+      SENTINELLE_LOTS_REPERTOIRE: /var/lib/sentinelle/lots
+      SENTINELLE_SAUVEGARDE_CRON: ${SENTINELLE_SAUVEGARDE_TDB2_CRON:-0 55 1 * * *}
+      SENTINELLE_SAUVEGARDE_REPERTOIRE: /var/lib/sentinelle/sauvegardes
+      SENTINELLE_SAUVEGARDE_CONSERVATION: "3"
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: ${SPRING_MAIL_STARTTLS:-true}
+      SENTINELLE_COURRIEL_EXPEDITEUR: ${SENTINELLE_COURRIEL_EXPEDITEUR:-}
+      SENTINELLE_URL_INTERFACE: https://${SENTINELLE_HOTE}${SENTINELLE_PORT_HTTPS_SUFFIXE:-}
+      SENTINELLE_ANNUAIRE_URL: http://keycloak:8080/auth
+      SENTINELLE_ANNUAIRE_SECRET: ${SENTINELLE_ANNUAIRE_SECRET}
+      JAVA_TOOL_OPTIONS: ${SENTINELLE_JAVA_OPTIONS:-}
+    volumes:
+      - tdb2:/var/lib/sentinelle/tdb2
+      - lots:/var/lib/sentinelle/lots
+      - sauvegardes-tdb2:/var/lib/sentinelle/sauvegardes
+    tmpfs: [ /tmp ]
+    read_only: true
+    networks: [ interne ]
+
+  interface:
+    image: ${SENTINELLE_REGISTRE:-ghcr.io/hamadou99}/sentinelle-interface:${SENTINELLE_VERSION}
+    restart: unless-stopped
+    depends_on: [ application ]
+    environment:
+      OIDC_AUTORITE: https://${SENTINELLE_HOTE}${SENTINELLE_PORT_HTTPS_SUFFIXE:-}/auth/realms/sentinelle
+      OIDC_CLIENT: sentinelle-web
+      OIDC_ORIGINE: https://${SENTINELLE_HOTE}${SENTINELLE_PORT_HTTPS_SUFFIXE:-}
+      API_AMONT: http://application:8080
+    # nginx (uid 101) écrit sa configuration au démarrage : répertoires temporaires inscriptibles.
+    volumes:
+      - { type: tmpfs, target: /tmp, tmpfs: { mode: 0o1777 } }
+      - { type: tmpfs, target: /etc/nginx/conf.d, tmpfs: { mode: 0o1777 } }
+    read_only: true
+    networks: [ interne ]
+
+  # Relais TLS : seul service exposé. 443 (interface, API, connexion Keycloak) ; 80 redirige ;
+  # console d'administration Keycloak sur 127.0.0.1:SENTINELLE_PORT_ADMIN seulement (tunnel SSH).
+  relais:
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    restart: unless-stopped
+    depends_on: [ interface, keycloak ]
+    environment:
+      SENTINELLE_HOTE: ${SENTINELLE_HOTE}
+      NGINX_ENVSUBST_FILTER: SENTINELLE_
+    volumes:
+      - ./nginx:/etc/nginx/templates:ro
+      - ${SENTINELLE_CERTIFICATS:-./certificats}:/etc/sentinelle/tls:ro
+      - { type: tmpfs, target: /tmp, tmpfs: { mode: 0o1777 } }
+      - { type: tmpfs, target: /etc/nginx/conf.d, tmpfs: { mode: 0o1777 } }
+    read_only: true
+    ports:
+      - "${SENTINELLE_PORT_HTTPS:-443}:8443"
+      - "${SENTINELLE_PORT_HTTP:-80}:8080"
+      - "127.0.0.1:${SENTINELLE_PORT_ADMIN:-9443}:9443"
+    networks: [ interne, public ]
+
+  sauvegarde:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    entrypoint: [ "/bin/sh", "/sauvegarde/planifier.sh" ]
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      SAUVEGARDE_HEURE: ${SAUVEGARDE_HEURE:-02:00}
+      SAUVEGARDE_CONSERVATION_JOURS: ${SAUVEGARDE_CONSERVATION_JOURS:-14}
+    volumes:
+      - ./sauvegarde:/sauvegarde:ro
+      - sauvegardes-tdb2:/tdb2:ro
+      - lots:/lots:ro
+      - ${SENTINELLE_SAUVEGARDES:-./sauvegardes}:/sauvegardes
+    networks: [ interne ]
+
+networks:
+  interne:
+    internal: true
+  public: {}
+
+volumes:
+  pgdata: {}
+  tdb2: {}
+  lots: {}
+  sauvegardes-tdb2: {}

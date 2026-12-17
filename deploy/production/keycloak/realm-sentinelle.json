@@ -1,0 +1,379 @@
+{
+  "realm": "sentinelle",
+  "displayName": "Sentinelle",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "passwordPolicy": "length(12) and notUsername",
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "fr"
+  ],
+  "defaultLocale": "fr",
+  "browserFlow": "sentinelle navigateur",
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN_PLATEFORME",
+        "description": "Crée les établissements ; ne lit pas les alertes"
+      },
+      {
+        "name": "ADMIN_ETABLISSEMENT",
+        "description": "Dépose les lots, lance les exécutions, paramètre les détections ; lit les alertes B"
+      },
+      {
+        "name": "DPO",
+        "description": "Traite les alertes du volet A"
+      },
+      {
+        "name": "RSSI",
+        "description": "Traite les alertes du volet B, A05 et A08"
+      },
+      {
+        "name": "AUDITEUR",
+        "description": "Lecture seule de tout l'établissement"
+      },
+      {
+        "name": "PROFESSIONNEL",
+        "description": "Répond aux demandes de justification qui le concernent"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "sentinelle-api",
+      "name": "API Sentinelle",
+      "description": "Serveur de ressources : audience des jetons, aucune connexion directe",
+      "enabled": true,
+      "bearerOnly": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "sentinelle-web",
+      "name": "Interface Sentinelle",
+      "description": "Application web (lot 6) : code d'autorisation avec PKCE",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "rootUrl": "${SENTINELLE_URL_PUBLIQUE}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${SENTINELLE_URL_PUBLIQUE}/*"
+      ],
+      "webOrigins": [
+        "${SENTINELLE_URL_PUBLIQUE}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${SENTINELLE_URL_PUBLIQUE}/*",
+        "client.session.idle.timeout": "1800"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience sentinelle-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "sentinelle-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "etablissements",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "etablissements",
+            "claim.name": "etablissements",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "personne_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "personne_id",
+            "claim.name": "personne_id",
+            "jsonType.label": "String",
+            "multivalued": "false",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "sentinelle-annuaire",
+      "name": "Annuaire Sentinelle",
+      "description": "Compte de service de l'application (L7.1) : lecture seule des utilisateurs, pour trouver l'adresse des destinataires des courriels",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${SENTINELLE_ANNUAIRE_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-sentinelle-annuaire",
+      "enabled": true,
+      "serviceAccountClientId": "sentinelle-annuaire",
+      "realmRoles": [
+        "default-roles-sentinelle"
+      ],
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "view-realm"
+        ]
+      }
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "sentinelle navigateur",
+      "description": "Navigateur : mot de passe, puis TOTP pour les rôles d'administration, DPO et RSSI",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "authenticatorFlow": true,
+          "flowAlias": "sentinelle formulaires",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "sentinelle formulaires",
+      "description": "Formulaire de connexion et TOTP conditionnel",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "requirement": "CONDITIONAL",
+          "priority": 20,
+          "authenticatorFlow": true,
+          "flowAlias": "sentinelle otp ADMIN_PLATEFORME",
+          "userSetupAllowed": false
+        },
+        {
+          "requirement": "CONDITIONAL",
+          "priority": 21,
+          "authenticatorFlow": true,
+          "flowAlias": "sentinelle otp ADMIN_ETABLISSEMENT",
+          "userSetupAllowed": false
+        },
+        {
+          "requirement": "CONDITIONAL",
+          "priority": 22,
+          "authenticatorFlow": true,
+          "flowAlias": "sentinelle otp DPO",
+          "userSetupAllowed": false
+        },
+        {
+          "requirement": "CONDITIONAL",
+          "priority": 23,
+          "authenticatorFlow": true,
+          "flowAlias": "sentinelle otp RSSI",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "sentinelle otp ADMIN_PLATEFORME",
+      "description": "TOTP obligatoire pour ADMIN_PLATEFORME (docs/07 §2)",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "role ADMIN_PLATEFORME",
+          "authenticator": "conditional-user-role",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "authenticatorFlow": false,
+          "userSetupAllowed": true
+        }
+      ]
+    },
+    {
+      "alias": "sentinelle otp ADMIN_ETABLISSEMENT",
+      "description": "TOTP obligatoire pour ADMIN_ETABLISSEMENT (docs/07 §2)",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "role ADMIN_ETABLISSEMENT",
+          "authenticator": "conditional-user-role",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "authenticatorFlow": false,
+          "userSetupAllowed": true
+        }
+      ]
+    },
+    {
+      "alias": "sentinelle otp DPO",
+      "description": "TOTP obligatoire pour DPO (docs/07 §2)",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "role DPO",
+          "authenticator": "conditional-user-role",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "authenticatorFlow": false,
+          "userSetupAllowed": true
+        }
+      ]
+    },
+    {
+      "alias": "sentinelle otp RSSI",
+      "description": "TOTP obligatoire pour RSSI (docs/07 §2)",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "role RSSI",
+          "authenticator": "conditional-user-role",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "authenticatorFlow": false,
+          "userSetupAllowed": true
+        }
+      ]
+    }
+  ],
+  "authenticatorConfig": [
+    {
+      "alias": "role ADMIN_PLATEFORME",
+      "config": {
+        "condUserRole": "ADMIN_PLATEFORME",
+        "negate": "false"
+      }
+    },
+    {
+      "alias": "role ADMIN_ETABLISSEMENT",
+      "config": {
+        "condUserRole": "ADMIN_ETABLISSEMENT",
+        "negate": "false"
+      }
+    },
+    {
+      "alias": "role DPO",
+      "config": {
+        "condUserRole": "DPO",
+        "negate": "false"
+      }
+    },
+    {
+      "alias": "role RSSI",
+      "config": {
+        "condUserRole": "RSSI",
+        "negate": "false"
+      }
+    }
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\": [{\"name\": \"username\", \"displayName\": \"${username}\", \"validations\": {\"length\": {\"min\": 3, \"max\": 255}, \"username-prohibited-characters\": {}, \"up-username-not-idn-homograph\": {}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"${email}\", \"validations\": {\"email\": {}, \"length\": {\"max\": 255}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"firstName\", \"displayName\": \"${firstName}\", \"validations\": {\"length\": {\"max\": 255}, \"person-name-prohibited-characters\": {}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"lastName\", \"displayName\": \"${lastName}\", \"validations\": {\"length\": {\"max\": 255}, \"person-name-prohibited-characters\": {}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"etablissements\", \"displayName\": \"Établissements (codes)\", \"validations\": {\"pattern\": {\"pattern\": \"^[a-z0-9-]{2,40}$\", \"error-message\": \"Code d'établissement invalide\"}}, \"permissions\": {\"view\": [\"admin\"], \"edit\": [\"admin\"]}, \"multivalued\": true}, {\"name\": \"personne_id\", \"displayName\": \"Identifiant source de la personne\", \"validations\": {\"length\": {\"max\": 120}}, \"permissions\": {\"view\": [\"admin\"], \"edit\": [\"admin\"]}, \"multivalued\": false}], \"groups\": [{\"name\": \"user-metadata\", \"displayHeader\": \"User metadata\", \"displayDescription\": \"Attributes, which refer to user metadata\"}]}"
+          ]
+        }
+      }
+    ]
+  }
+}

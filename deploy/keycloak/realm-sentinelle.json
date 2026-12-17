@@ -150,6 +150,53 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true,
       "protocol": "openid-connect"
+    },
+    {
+      "clientId": "sentinelle-demo",
+      "name": "Chargement de la démonstration",
+      "description": "Compte de service de tools/charger_demo.py (L8.5) : établissement demo seulement. Absent du realm de production.",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${SENTINELLE_DEMO_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect",
+      "attributes": {
+        "access.token.lifespan": "300"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience sentinelle-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "sentinelle-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "etablissements",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "etablissements",
+            "claim.name": "etablissements",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
     }
   ],
   "users": [
@@ -319,6 +366,22 @@
         "realm-management": [
           "view-users",
           "view-realm"
+        ]
+      }
+    },
+    {
+      "username": "service-account-sentinelle-demo",
+      "enabled": true,
+      "serviceAccountClientId": "sentinelle-demo",
+      "realmRoles": [
+        "ADMIN_PLATEFORME",
+        "ADMIN_ETABLISSEMENT",
+        "AUDITEUR",
+        "default-roles-sentinelle"
+      ],
+      "attributes": {
+        "etablissements": [
+          "demo"
         ]
       }
     }
