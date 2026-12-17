@@ -100,7 +100,7 @@ class RapportConformiteTest extends IntegrationTest {
     lot("PERSONNES", "2026-12-01T08:00:00Z", 50, 0, "IMPORTE");
     jdbc.update(
         "INSERT INTO execution_detection (id, etablissement_id, declenchee_par, statut, debut, fin)"
-            + " VALUES (?, ?, 'planificateur', 'TERMINEE', ?, ?)",
+            + " VALUES (?, ?, 'admin.rapport', 'TERMINEE', ?, ?)",
         UUID.randomUUID(),
         etabId,
         Timestamp.from(Instant.parse("2026-11-03T09:00:00Z")),
