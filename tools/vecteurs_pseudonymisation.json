@@ -1,0 +1,61 @@
+{
+  "description": "Vecteurs de test partagés par tools/pseudonymiser.py et sn.sentinelle.ingestion.Pseudonymiseur (L2.8). Clés fictives, à ne jamais utiliser en production. Pseudo = 'HX-' + 16 premiers hex (minuscules) de HMAC-SHA256(clé, NFC(strip(identifiant))) ; 'HX-…' et vide inchangés.",
+  "vecteurs": [
+    {
+      "cle_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "identifiant": "123456789",
+      "pseudo": "HX-a2fb4a2e5d7a21b1"
+    },
+    {
+      "cle_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "identifiant": "PAT-000042",
+      "pseudo": "HX-9f434a4c6db829eb"
+    },
+    {
+      "cle_hex": "5e6e7f1c2b3a49586776859463728190aabbccddeeff00112233445566778899",
+      "identifiant": "PAT-000042",
+      "pseudo": "HX-9df27fccc016e9ea"
+    },
+    {
+      "cle_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "identifiant": "  PAT-000042  ",
+      "pseudo": "HX-9f434a4c6db829eb"
+    },
+    {
+      "cle_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "identifiant": "Ndèye-Coumba 7",
+      "pseudo": "HX-2e7c13ab7420b9ab"
+    },
+    {
+      "cle_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "identifiant": "Ndèye-Coumba 7",
+      "pseudo": "HX-2e7c13ab7420b9ab"
+    },
+    {
+      "cle_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "identifiant": "HX-0001",
+      "pseudo": "HX-0001"
+    },
+    {
+      "cle_hex": "5e6e7f1c2b3a49586776859463728190aabbccddeeff00112233445566778899",
+      "identifiant": "HX-STAFF-01",
+      "pseudo": "HX-STAFF-01"
+    },
+    {
+      "cle_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "identifiant": "",
+      "pseudo": ""
+    }
+  ],
+  "colonnes_nom_patient": {
+    "nom_patient": true,
+    "patient_nom": true,
+    "prenom_patient": true,
+    "Prénom_Patient": true,
+    "patient_name": true,
+    "nom": false,
+    "patient_pseudo": false,
+    "personne_id": false,
+    "dossier_id": false
+  }
+}

@@ -55,6 +55,7 @@ Marché cible : établissements de santé et administrations au Sénégal (DPI n
 
 ```bash
 python tools/verifier_reference.py               # oracle sémantique (rdflib, pyshacl)
+./mvnw -pl sentinelle-ingestion -am -Pregenerer-reference generate-test-resources  # après un changement du mapping Python
 ./mvnw -q verify                                  # build + tests Java (Testcontainers : Docker requis)
 ./mvnw -pl sentinelle-semantique test             # tests du moteur seul
 cd frontend && npm ci && npm test && npm run build

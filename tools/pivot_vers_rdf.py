@@ -10,6 +10,7 @@ Usage :
 """
 import csv
 import sys
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
@@ -29,6 +30,23 @@ CONTEXTES = {"NORMAL": HAO.soinNormal, "URGENCE": HAO.urgence}
 DECISIONS = {"ACCORDE": HAO.accorde, "REFUSE": HAO.refuse}
 
 
+def encoder(ident: str) -> str:
+    """Identifiant pivot -> segment d'IRI (RFC 3987), règle partagée avec le Java (IriPivot).
+
+    Normalisation NFC, puis on garde les lettres et chiffres ASCII, « - . _ ~ » et les caractères
+    non ASCII autorisés par la RFC 3987 (ucschar : accents…) ; tout le reste (espace, « / », « # »,
+    « ? », « % »…) est encodé en %XX octet par octet (UTF-8, hexadécimal majuscule).
+    """
+    sortie = []
+    for c in unicodedata.normalize("NFC", ident):
+        o = ord(c)
+        garde = (c.isascii() and (c.isalnum() or c in "-._~")) or (
+            0xA0 <= o <= 0xD7FF or 0xF900 <= o <= 0xFDCF or 0xFDF0 <= o <= 0xFFEF
+            or (0x10000 <= o <= 0xEFFFD and (o & 0xFFFF) <= 0xFFFD))
+        sortie.append(c if garde else "".join(f"%{b:02X}" for b in c.encode("utf-8")))
+    return "".join(sortie)
+
+
 def lire(dossier: Path, nom: str):
     chemin = dossier / nom
     if not chemin.exists():
@@ -41,7 +59,9 @@ def dt(valeur: str) -> Literal:
     """Horodatage ISO 8601 normalisé en UTC avec suffixe Z (obligatoire dans le pivot)."""
     if not valeur.endswith("Z"):
         raise ValueError(f"Horodatage sans fuseau UTC 'Z' : {valeur}")
-    return Literal(valeur, datatype=XSD.dateTime)
+    # normalize=False : rdflib réécrirait « Z » en « +00:00 » ; on garde le texte du pivot, comme le Java
+    # (même valeur XSD, mais l'isomorphisme Java/Python compare les formes lexicales).
+    return Literal(valeur, datatype=XSD.dateTime, normalize=False)
 
 
 def convertir(dossier: Path, etablissement: str) -> Graph:
@@ -50,7 +70,7 @@ def convertir(dossier: Path, etablissement: str) -> Graph:
     g.bind("hao", HAO); g.bind("prov", PROV); g.bind("odrl", ODRL); g.bind("foaf", FOAF); g.bind("e", base)
 
     def iri(type_, ident):
-        return base[f"{type_}/{ident}"]
+        return base[f"{type_}/{encoder(ident)}"]
 
     def categorie(cid):
         return HAO[cid] if cid in CATEGORIES_ONTO else iri("categorie", cid)
@@ -107,7 +127,12 @@ def convertir(dossier: Path, etablissement: str) -> Graph:
         if r["date_depart"]:
             g.add((p, HAO.dateDepart, dt(r["date_depart"])))
         if r.get("patient_pseudo"):
+            # Le lien agent <-> dossier personnel (A04) est écrit dès personnes.csv : il doit survivre
+            # à une ingestion fichier par fichier (patients.csv arrive après) et au remplacement
+            # des personnes lors d'un nouveau dépôt.
             patient_iri[r["patient_pseudo"]] = p
+            g.add((p, RDF.type, HAO.Patient))
+            g.add((p, HAO.identifiantPatient, Literal(r["patient_pseudo"])))
 
     def patient(pseudo):
         return patient_iri.get(pseudo, iri("patient", pseudo))

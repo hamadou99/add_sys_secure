@@ -1,0 +1,865 @@
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix hao: <https://example.org/healthaccessonto#> .
+@prefix odrl: <http://www.w3.org/ns/odrl/2/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+hao:donnees_genetiques a hao:CategorieDonnees ;
+    rdfs:label "données génétiques"@fr ;
+    hao:niveauSensibilite 3 .
+
+<https://sentinelle.example/id/demo/acces/A-0001> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-03T09:12:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0001-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-001> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-MED-01> ;
+    hao:identifiantSource "A-0001" ;
+    hao:posteTravail "PC-MI-04" .
+
+<https://sentinelle.example/id/demo/acces/A-0002> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-05T14:30:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0002-donnees_psychiatriques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-003> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-MED-03> ;
+    hao:identifiantSource "A-0002" ;
+    hao:posteTravail "PC-PSY-01" .
+
+<https://sentinelle.example/id/demo/acces/A-0003> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-05T15:00:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0002-donnees_psychiatriques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-007> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-INF-02> ;
+    hao:identifiantSource "A-0003" ;
+    hao:posteTravail "PC-CRI-02" .
+
+<https://sentinelle.example/id/demo/acces/A-0004> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-06T10:00:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0003-donnees_vih> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-004> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-MED-04> ;
+    hao:identifiantSource "A-0004" ;
+    hao:posteTravail "PC-INF-01" .
+
+<https://sentinelle.example/id/demo/acces/A-0005> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-07T11:20:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0004-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-001> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-MED-01> ;
+    hao:identifiantSource "A-0005" ;
+    hao:posteTravail "PC-MI-04" .
+
+<https://sentinelle.example/id/demo/acces/A-0006> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-18T03:12:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0002-donnees_psychiatriques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-002> ;
+    hao:dansContexte hao:urgence ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-MED-02> ;
+    hao:identifiantSource "A-0006" ;
+    hao:justification "Patiente agitée admise aux urgences : antécédents nécessaires avant sédation." ;
+    hao:posteTravail "PC-URG-01" .
+
+<https://sentinelle.example/id/demo/acces/A-0007> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-19T02:47:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0003-donnees_vih> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-006> ;
+    hao:dansContexte hao:urgence ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-INF-01> ;
+    hao:identifiantSource "A-0007" ;
+    hao:posteTravail "PC-URG-02" .
+
+<https://sentinelle.example/id/demo/acces/A-0008> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-15T19:02:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0001-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-005> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-MED-05> ;
+    hao:identifiantSource "A-0008" ;
+    hao:posteTravail "PC-MI-02" .
+
+<https://sentinelle.example/id/demo/acces/A-0009> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-08T12:00:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0101-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-008> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-INF-03> ;
+    hao:identifiantSource "A-0009" ;
+    hao:posteTravail "PC-URG-03" .
+
+<https://sentinelle.example/id/demo/acces/A-0010> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-09T13:40:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0102-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-006> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-INF-01> ;
+    hao:identifiantSource "A-0010" ;
+    hao:posteTravail "PC-URG-02" .
+
+<https://sentinelle.example/id/demo/acces/A-0011> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-11T16:40:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0001-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-015> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-TEC-01> ;
+    hao:identifiantSource "A-0011" ;
+    hao:posteTravail "PC-DSI-01" .
+
+<https://sentinelle.example/id/demo/acces/A-0012> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-12T16:45:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:refuse ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0002-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-015> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-TEC-01> ;
+    hao:identifiantSource "A-0012" ;
+    hao:posteTravail "PC-DSI-01" .
+
+<https://sentinelle.example/id/demo/acces/A-0013> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-20T02:05:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0005-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-006> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-INF-01> ;
+    hao:identifiantSource "A-0013" ;
+    hao:posteTravail "PC-URG-02" .
+
+<https://sentinelle.example/id/demo/acces/A-0014> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-20T02:15:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0006-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-006> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-INF-01> ;
+    hao:identifiantSource "A-0014" ;
+    hao:posteTravail "PC-URG-02" .
+
+<https://sentinelle.example/id/demo/acces/A-0015> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-20T03:05:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0007-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-006> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-INF-01> ;
+    hao:identifiantSource "A-0015" ;
+    hao:posteTravail "PC-URG-02" .
+
+<https://sentinelle.example/id/demo/acces/A-0016> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-20T04:05:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0008-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-006> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-INF-01> ;
+    hao:identifiantSource "A-0016" ;
+    hao:posteTravail "PC-URG-02" .
+
+<https://sentinelle.example/id/demo/acces/A-0017> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-20T05:05:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0009-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-006> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-INF-01> ;
+    hao:identifiantSource "A-0017" ;
+    hao:posteTravail "PC-URG-02" .
+
+<https://sentinelle.example/id/demo/acces/A-0018> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-20T06:05:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0010-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-006> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-INF-01> ;
+    hao:identifiantSource "A-0018" ;
+    hao:posteTravail "PC-URG-02" .
+
+<https://sentinelle.example/id/demo/acces/A-0019> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-20T07:05:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0011-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-006> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-INF-01> ;
+    hao:identifiantSource "A-0019" ;
+    hao:posteTravail "PC-URG-02" .
+
+<https://sentinelle.example/id/demo/acces/A-0020> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-21T09:00:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0005-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-002> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-MED-02> ;
+    hao:identifiantSource "A-0020" ;
+    hao:posteTravail "PC-URG-01" .
+
+<https://sentinelle.example/id/demo/acces/A-0021> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-22T10:00:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0004-donnees_administratives> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-014> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-TEC-03> ;
+    hao:identifiantSource "A-0021" ;
+    hao:posteTravail "PC-DSI-03" .
+
+<https://sentinelle.example/id/demo/acces/A-0022> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-23T08:00:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:refuse ;
+    hao:actionDemandee hao:exporter ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0003-donnees_vih> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-004> ;
+    hao:dansContexte hao:soinNormal ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-MED-04> ;
+    hao:identifiantSource "A-0022" ;
+    hao:justification "Export de données sensibles interdit." ;
+    hao:posteTravail "PC-INF-01" .
+
+<https://sentinelle.example/id/demo/acces/A-0023> a hao:DemandeAcces ;
+    prov:startedAtTime "2026-11-20T03:30:00Z"^^xsd:dateTime ;
+    hao:aPourDecision hao:accorde ;
+    hao:actionDemandee odrl:read ;
+    hao:cible <https://sentinelle.example/id/demo/element/DOS-0005-donnees_cliniques> ;
+    hao:compteUtilise <https://sentinelle.example/id/demo/compte/C-006> ;
+    hao:dansContexte hao:urgence ;
+    hao:demandeur <https://sentinelle.example/id/demo/personne/P-MED-02> ;
+    hao:identifiantSource "A-0023" ;
+    hao:justification "Session restée ouverte sur le poste partagé, patient en détresse respiratoire." ;
+    hao:posteTravail "PC-URG-02" .
+
+<https://sentinelle.example/id/demo/compte/C-009> a hao:Compte ;
+    rdfs:label "nmbaye"@fr ;
+    hao:derniereConnexion "2026-06-30T08:00:00Z"^^xsd:dateTime ;
+    hao:estActif true ;
+    hao:identifiantSource "C-009" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-INF-04> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0001> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0001"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0001-donnees_cliniques> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/patient/HX-0001> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0002> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0002"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0002-donnees_cliniques>,
+        <https://sentinelle.example/id/demo/element/DOS-0002-donnees_psychiatriques> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/patient/HX-0002> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0003> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0003"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0003-donnees_vih> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/patient/HX-0003> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0004> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0004"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0004-donnees_administratives>,
+        <https://sentinelle.example/id/demo/element/DOS-0004-donnees_cliniques> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/patient/HX-0004> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0005> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0005"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0005-donnees_cliniques> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/patient/HX-0005> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0006> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0006"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0006-donnees_cliniques> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/patient/HX-0006> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0007> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0007"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0007-donnees_cliniques> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/patient/HX-0007> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0008> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0008"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0008-donnees_cliniques> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/patient/HX-0008> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0009> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0009"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0009-donnees_cliniques> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/patient/HX-0009> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0010> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0010"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0010-donnees_cliniques> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/patient/HX-0010> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0011> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0011"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0011-donnees_cliniques> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/patient/HX-0011> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0101> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0101"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0101-donnees_cliniques> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/personne/P-INF-03> .
+
+<https://sentinelle.example/id/demo/dossier/DOS-0102> a hao:DossierPatient ;
+    rdfs:label "Dossier DOS-0102"@fr ;
+    hao:contientElement <https://sentinelle.example/id/demo/element/DOS-0102-donnees_cliniques> ;
+    hao:dossierDe <https://sentinelle.example/id/demo/personne/P-INF-04> .
+
+<https://sentinelle.example/id/demo/personne/P-TEC-04> a hao:Personne ;
+    foaf:name "Pape Ndiaye" ;
+    hao:dateArrivee "2022-02-01T08:00:00Z"^^xsd:dateTime ;
+    hao:identifiantSource "P-TEC-04" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/dsi> ;
+    hao:occupeRole <https://sentinelle.example/id/demo/role/role_gestion_habilitations> .
+
+<https://sentinelle.example/id/demo/politique/POL-01> a hao:Permission ;
+    rdfs:label "Les médecins lisent les données cliniques"@fr ;
+    hao:assigneA hao:role_medecin ;
+    hao:autoriseAction odrl:read ;
+    hao:porteSur hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/politique/POL-02> a hao:Permission ;
+    rdfs:label "Les médecins lisent les données sensibles de leurs patients"@fr ;
+    hao:assigneA hao:role_medecin ;
+    hao:autoriseAction odrl:read ;
+    hao:porteSur hao:donnees_psychiatriques .
+
+<https://sentinelle.example/id/demo/politique/POL-03> a hao:Permission ;
+    rdfs:label "Les médecins lisent les données sensibles de leurs patients"@fr ;
+    hao:assigneA hao:role_medecin ;
+    hao:autoriseAction odrl:read ;
+    hao:porteSur hao:donnees_vih .
+
+<https://sentinelle.example/id/demo/politique/POL-04> a hao:Permission ;
+    rdfs:label "Les infirmiers lisent les données cliniques"@fr ;
+    hao:assigneA hao:role_infirmier ;
+    hao:autoriseAction odrl:read ;
+    hao:porteSur hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/politique/POL-05> a hao:Permission ;
+    rdfs:label "Les auditeurs lisent les données administratives"@fr ;
+    hao:assigneA hao:role_auditeur ;
+    hao:autoriseAction odrl:read ;
+    hao:porteSur hao:donnees_administratives .
+
+<https://sentinelle.example/id/demo/politique/POL-06> a hao:Interdiction ;
+    rdfs:label "Les administrateurs système ne lisent pas les données de santé"@fr ;
+    hao:assigneA hao:role_admin_systeme ;
+    hao:autoriseAction odrl:read ;
+    hao:porteSur hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/politique/POL-07> a hao:Interdiction ;
+    rdfs:label "Personne n'exporte des données sensibles"@fr ;
+    hao:assigneA hao:role_medecin ;
+    hao:autoriseAction hao:exporter ;
+    hao:porteSur hao:donnees_vih .
+
+<https://sentinelle.example/id/demo/relation/RS-001> a hao:RelationDeSoin ;
+    prov:startedAtTime "2026-11-01T08:00:00Z"^^xsd:dateTime ;
+    hao:concernePatient <https://sentinelle.example/id/demo/patient/HX-0001> ;
+    hao:concerneProfessionnel <https://sentinelle.example/id/demo/personne/P-MED-01> ;
+    hao:estActif true .
+
+<https://sentinelle.example/id/demo/relation/RS-002> a hao:RelationDeSoin ;
+    prov:startedAtTime "2026-10-10T09:00:00Z"^^xsd:dateTime ;
+    hao:concernePatient <https://sentinelle.example/id/demo/patient/HX-0002> ;
+    hao:concerneProfessionnel <https://sentinelle.example/id/demo/personne/P-MED-03> ;
+    hao:estActif true .
+
+<https://sentinelle.example/id/demo/relation/RS-003> a hao:RelationDeSoin ;
+    prov:startedAtTime "2026-10-10T09:00:00Z"^^xsd:dateTime ;
+    hao:concernePatient <https://sentinelle.example/id/demo/patient/HX-0002> ;
+    hao:concerneProfessionnel <https://sentinelle.example/id/demo/personne/P-INF-02> ;
+    hao:estActif true .
+
+<https://sentinelle.example/id/demo/relation/RS-004> a hao:RelationDeSoin ;
+    prov:startedAtTime "2026-09-01T08:00:00Z"^^xsd:dateTime ;
+    hao:concernePatient <https://sentinelle.example/id/demo/patient/HX-0003> ;
+    hao:concerneProfessionnel <https://sentinelle.example/id/demo/personne/P-MED-04> ;
+    hao:estActif true .
+
+<https://sentinelle.example/id/demo/relation/RS-005> a hao:RelationDeSoin ;
+    prov:endedAtTime "2026-08-31T18:00:00Z"^^xsd:dateTime ;
+    prov:startedAtTime "2026-06-01T08:00:00Z"^^xsd:dateTime ;
+    hao:concernePatient <https://sentinelle.example/id/demo/patient/HX-0004> ;
+    hao:concerneProfessionnel <https://sentinelle.example/id/demo/personne/P-MED-01> ;
+    hao:estActif false .
+
+<https://sentinelle.example/id/demo/relation/RS-006> a hao:RelationDeSoin ;
+    prov:endedAtTime "2026-11-21T12:00:00Z"^^xsd:dateTime ;
+    prov:startedAtTime "2026-11-20T01:30:00Z"^^xsd:dateTime ;
+    hao:concernePatient <https://sentinelle.example/id/demo/patient/HX-0005> ;
+    hao:concerneService <https://sentinelle.example/id/demo/service/urgences> ;
+    hao:estActif false .
+
+<https://sentinelle.example/id/demo/relation/RS-007> a hao:RelationDeSoin ;
+    prov:endedAtTime "2026-11-20T23:00:00Z"^^xsd:dateTime ;
+    prov:startedAtTime "2026-11-20T02:00:00Z"^^xsd:dateTime ;
+    hao:concernePatient <https://sentinelle.example/id/demo/patient/HX-0006> ;
+    hao:concerneService <https://sentinelle.example/id/demo/service/urgences> ;
+    hao:estActif false .
+
+<https://sentinelle.example/id/demo/relation/RS-008> a hao:RelationDeSoin ;
+    prov:endedAtTime "2026-11-20T23:00:00Z"^^xsd:dateTime ;
+    prov:startedAtTime "2026-11-20T02:10:00Z"^^xsd:dateTime ;
+    hao:concernePatient <https://sentinelle.example/id/demo/patient/HX-0007> ;
+    hao:concerneService <https://sentinelle.example/id/demo/service/urgences> ;
+    hao:estActif false .
+
+<https://sentinelle.example/id/demo/relation/RS-009> a hao:RelationDeSoin ;
+    prov:endedAtTime "2026-11-20T23:00:00Z"^^xsd:dateTime ;
+    prov:startedAtTime "2026-11-20T03:00:00Z"^^xsd:dateTime ;
+    hao:concernePatient <https://sentinelle.example/id/demo/patient/HX-0008> ;
+    hao:concerneService <https://sentinelle.example/id/demo/service/urgences> ;
+    hao:estActif false .
+
+<https://sentinelle.example/id/demo/relation/RS-010> a hao:RelationDeSoin ;
+    prov:endedAtTime "2026-11-20T23:00:00Z"^^xsd:dateTime ;
+    prov:startedAtTime "2026-11-20T04:00:00Z"^^xsd:dateTime ;
+    hao:concernePatient <https://sentinelle.example/id/demo/patient/HX-0009> ;
+    hao:concerneService <https://sentinelle.example/id/demo/service/urgences> ;
+    hao:estActif false .
+
+<https://sentinelle.example/id/demo/relation/RS-011> a hao:RelationDeSoin ;
+    prov:endedAtTime "2026-11-20T23:00:00Z"^^xsd:dateTime ;
+    prov:startedAtTime "2026-11-20T05:00:00Z"^^xsd:dateTime ;
+    hao:concernePatient <https://sentinelle.example/id/demo/patient/HX-0010> ;
+    hao:concerneService <https://sentinelle.example/id/demo/service/urgences> ;
+    hao:estActif false .
+
+<https://sentinelle.example/id/demo/relation/RS-012> a hao:RelationDeSoin ;
+    prov:endedAtTime "2026-11-20T23:00:00Z"^^xsd:dateTime ;
+    prov:startedAtTime "2026-11-20T06:00:00Z"^^xsd:dateTime ;
+    hao:concernePatient <https://sentinelle.example/id/demo/patient/HX-0011> ;
+    hao:concerneService <https://sentinelle.example/id/demo/service/urgences> ;
+    hao:estActif false .
+
+<https://sentinelle.example/id/demo/role/role_sage_femme> a hao:RoleClinique ;
+    rdfs:label "rôle sage-femme"@fr .
+
+<https://sentinelle.example/id/demo/session/S-001> a hao:SessionPrivilegiee ;
+    prov:endedAtTime "2026-11-10T09:00:00Z"^^xsd:dateTime ;
+    prov:startedAtTime "2026-11-10T08:00:00Z"^^xsd:dateTime ;
+    hao:approuvePar <https://sentinelle.example/id/demo/personne/P-TEC-03> ;
+    hao:dureeEffectiveMinutes 60 ;
+    hao:dureeMaxMinutes "120"^^xsd:positiveInteger ;
+    hao:viaCompte <https://sentinelle.example/id/demo/compte/C-010> .
+
+<https://sentinelle.example/id/demo/session/S-002> a hao:SessionPrivilegiee ;
+    prov:endedAtTime "2026-12-01T03:30:00Z"^^xsd:dateTime ;
+    prov:startedAtTime "2026-11-30T22:00:00Z"^^xsd:dateTime ;
+    hao:approuvePar <https://sentinelle.example/id/demo/personne/P-TEC-02> ;
+    hao:dureeEffectiveMinutes 330 ;
+    hao:dureeMaxMinutes "240"^^xsd:positiveInteger ;
+    hao:viaCompte <https://sentinelle.example/id/demo/compte/C-011> .
+
+<https://sentinelle.example/id/demo/session/S-003> a hao:SessionPrivilegiee ;
+    prov:endedAtTime "2026-11-22T14:45:00Z"^^xsd:dateTime ;
+    prov:startedAtTime "2026-11-22T14:00:00Z"^^xsd:dateTime ;
+    hao:dureeEffectiveMinutes 45 ;
+    hao:dureeMaxMinutes "60"^^xsd:positiveInteger ;
+    hao:viaCompte <https://sentinelle.example/id/demo/compte/C-013> .
+
+<https://sentinelle.example/id/demo/session/S-004> a hao:SessionPrivilegiee ;
+    prov:endedAtTime "2026-11-23T02:30:00Z"^^xsd:dateTime ;
+    prov:startedAtTime "2026-11-23T02:00:00Z"^^xsd:dateTime ;
+    hao:approuvePar <https://sentinelle.example/id/demo/personne/P-TEC-01> ;
+    hao:dureeEffectiveMinutes 30 ;
+    hao:dureeMaxMinutes "60"^^xsd:positiveInteger ;
+    hao:viaCompte <https://sentinelle.example/id/demo/compte/C-012> .
+
+<https://sentinelle.example/id/demo/systeme/dpi> a hao:SystemeInformatique ;
+    rdfs:label "Dossier patient informatisé"@fr .
+
+<https://sentinelle.example/id/demo/compte/C-003> a hao:Compte ;
+    rdfs:label "ksarr"@fr ;
+    hao:derniereConnexion "2026-11-27T09:00:00Z"^^xsd:dateTime ;
+    hao:estActif true ;
+    hao:identifiantSource "C-003" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-MED-03> .
+
+<https://sentinelle.example/id/demo/compte/C-005> a hao:Compte ;
+    rdfs:label "mba"@fr ;
+    hao:derniereConnexion "2026-11-15T19:00:00Z"^^xsd:dateTime ;
+    hao:estActif true ;
+    hao:identifiantSource "C-005" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-MED-05> .
+
+<https://sentinelle.example/id/demo/compte/C-007> a hao:Compte ;
+    rdfs:label "sgueye"@fr ;
+    hao:derniereConnexion "2026-11-26T09:30:00Z"^^xsd:dateTime ;
+    hao:estActif true ;
+    hao:identifiantSource "C-007" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-INF-02> .
+
+<https://sentinelle.example/id/demo/compte/C-008> a hao:Compte ;
+    rdfs:label "acisse"@fr ;
+    hao:derniereConnexion "2026-11-25T08:00:00Z"^^xsd:dateTime ;
+    hao:estActif true ;
+    hao:identifiantSource "C-008" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-INF-03> .
+
+<https://sentinelle.example/id/demo/compte/C-010> a hao:ComptePrivilegie ;
+    rdfs:label "adm-cdiallo"@fr ;
+    hao:derniereConnexion "2026-11-28T08:00:00Z"^^xsd:dateTime ;
+    hao:donneAccesA <https://sentinelle.example/id/demo/systeme/base_dpi> ;
+    hao:estActif true ;
+    hao:identifiantSource "C-010" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-TEC-01> .
+
+<https://sentinelle.example/id/demo/compte/C-011> a hao:ComptePrivilegie ;
+    rdfs:label "adm-mkane"@fr ;
+    hao:derniereConnexion "2026-11-28T08:00:00Z"^^xsd:dateTime ;
+    hao:donneAccesA <https://sentinelle.example/id/demo/systeme/annuaire> ;
+    hao:estActif true ;
+    hao:identifiantSource "C-011" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-TEC-02> .
+
+<https://sentinelle.example/id/demo/compte/C-012> a hao:ComptePrivilegie ;
+    rdfs:label "svc-sauvegarde"@fr ;
+    hao:derniereConnexion "2026-11-28T02:00:00Z"^^xsd:dateTime ;
+    hao:donneAccesA <https://sentinelle.example/id/demo/systeme/sauvegarde> ;
+    hao:estActif true ;
+    hao:identifiantSource "C-012" .
+
+<https://sentinelle.example/id/demo/compte/C-013> a hao:ComptePrivilegie ;
+    rdfs:label "root-dpi"@fr ;
+    hao:derniereConnexion "2026-11-22T14:00:00Z"^^xsd:dateTime ;
+    hao:donneAccesA <https://sentinelle.example/id/demo/systeme/base_dpi> ;
+    hao:estActif true ;
+    hao:identifiantSource "C-013" .
+
+<https://sentinelle.example/id/demo/compte/C-014> a hao:Compte ;
+    rdfs:label "athiam"@fr ;
+    hao:derniereConnexion "2026-11-27T15:00:00Z"^^xsd:dateTime ;
+    hao:estActif true ;
+    hao:identifiantSource "C-014" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-TEC-03> .
+
+<https://sentinelle.example/id/demo/role/role_gestion_habilitations> a hao:RoleTechnique ;
+    rdfs:label "rôle gestion des habilitations"@fr ;
+    hao:incompatibleAvec hao:role_auditeur .
+
+<https://sentinelle.example/id/demo/service/pediatrie> a hao:ServiceHospitalier ;
+    rdfs:label "Pédiatrie"@fr ;
+    hao:estRattacheA <https://sentinelle.example/id/demo/service/hopital> .
+
+<https://sentinelle.example/id/demo/service/unite_crise> a hao:ServiceHospitalier ;
+    rdfs:label "Unité de crise psychiatrique"@fr ;
+    hao:estRattacheA <https://sentinelle.example/id/demo/service/psychiatrie> .
+
+<https://sentinelle.example/id/demo/systeme/annuaire> a hao:SystemeInformatique ;
+    rdfs:label "Annuaire des identités"@fr .
+
+<https://sentinelle.example/id/demo/systeme/sauvegarde> a hao:SystemeInformatique ;
+    rdfs:label "Serveur de sauvegarde"@fr .
+
+hao:donnees_administratives a hao:CategorieDonnees ;
+    rdfs:label "données administratives"@fr ;
+    hao:niveauSensibilite 1 .
+
+hao:donnees_psychiatriques a hao:CategorieDonnees ;
+    rdfs:label "données psychiatriques"@fr ;
+    hao:niveauSensibilite 3 ;
+    hao:relevantDuService <https://sentinelle.example/id/demo/service/psychiatrie> .
+
+<https://sentinelle.example/id/demo/compte/C-001> a hao:Compte ;
+    rdfs:label "adiop"@fr ;
+    hao:derniereConnexion "2026-11-28T10:00:00Z"^^xsd:dateTime ;
+    hao:estActif true ;
+    hao:identifiantSource "C-001" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-MED-01> .
+
+<https://sentinelle.example/id/demo/compte/C-002> a hao:Compte ;
+    rdfs:label "ofall"@fr ;
+    hao:derniereConnexion "2026-11-28T03:00:00Z"^^xsd:dateTime ;
+    hao:estActif true ;
+    hao:identifiantSource "C-002" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-MED-02> .
+
+<https://sentinelle.example/id/demo/compte/C-004> a hao:Compte ;
+    rdfs:label "indoye"@fr ;
+    hao:derniereConnexion "2026-11-27T11:00:00Z"^^xsd:dateTime ;
+    hao:estActif true ;
+    hao:identifiantSource "C-004" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-MED-04> .
+
+<https://sentinelle.example/id/demo/compte/C-015> a hao:Compte ;
+    rdfs:label "cdiallo"@fr ;
+    hao:derniereConnexion "2026-11-24T16:00:00Z"^^xsd:dateTime ;
+    hao:estActif true ;
+    hao:identifiantSource "C-015" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-TEC-01> .
+
+<https://sentinelle.example/id/demo/element/DOS-0002-donnees_cliniques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_cliniques du dossier DOS-0002"@fr ;
+    hao:aPourCategorie hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/element/DOS-0004-donnees_administratives> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_administratives du dossier DOS-0004"@fr ;
+    hao:aPourCategorie hao:donnees_administratives .
+
+<https://sentinelle.example/id/demo/element/DOS-0004-donnees_cliniques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_cliniques du dossier DOS-0004"@fr ;
+    hao:aPourCategorie hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/element/DOS-0006-donnees_cliniques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_cliniques du dossier DOS-0006"@fr ;
+    hao:aPourCategorie hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/element/DOS-0007-donnees_cliniques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_cliniques du dossier DOS-0007"@fr ;
+    hao:aPourCategorie hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/element/DOS-0008-donnees_cliniques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_cliniques du dossier DOS-0008"@fr ;
+    hao:aPourCategorie hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/element/DOS-0009-donnees_cliniques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_cliniques du dossier DOS-0009"@fr ;
+    hao:aPourCategorie hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/element/DOS-0010-donnees_cliniques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_cliniques du dossier DOS-0010"@fr ;
+    hao:aPourCategorie hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/element/DOS-0011-donnees_cliniques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_cliniques du dossier DOS-0011"@fr ;
+    hao:aPourCategorie hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/element/DOS-0101-donnees_cliniques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_cliniques du dossier DOS-0101"@fr ;
+    hao:aPourCategorie hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/element/DOS-0102-donnees_cliniques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_cliniques du dossier DOS-0102"@fr ;
+    hao:aPourCategorie hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/patient/HX-0001> a hao:Patient ;
+    hao:identifiantPatient "HX-0001" .
+
+<https://sentinelle.example/id/demo/patient/HX-0003> a hao:Patient ;
+    hao:identifiantPatient "HX-0003" .
+
+<https://sentinelle.example/id/demo/patient/HX-0004> a hao:Patient ;
+    hao:identifiantPatient "HX-0004" .
+
+<https://sentinelle.example/id/demo/patient/HX-0005> a hao:Patient ;
+    hao:identifiantPatient "HX-0005" .
+
+<https://sentinelle.example/id/demo/patient/HX-0006> a hao:Patient ;
+    hao:identifiantPatient "HX-0006" .
+
+<https://sentinelle.example/id/demo/patient/HX-0007> a hao:Patient ;
+    hao:identifiantPatient "HX-0007" .
+
+<https://sentinelle.example/id/demo/patient/HX-0008> a hao:Patient ;
+    hao:identifiantPatient "HX-0008" .
+
+<https://sentinelle.example/id/demo/patient/HX-0009> a hao:Patient ;
+    hao:identifiantPatient "HX-0009" .
+
+<https://sentinelle.example/id/demo/patient/HX-0010> a hao:Patient ;
+    hao:identifiantPatient "HX-0010" .
+
+<https://sentinelle.example/id/demo/patient/HX-0011> a hao:Patient ;
+    hao:identifiantPatient "HX-0011" .
+
+<https://sentinelle.example/id/demo/personne/P-INF-04> a hao:Patient,
+        hao:Personne ;
+    foaf:name "Ndeye Mbaye" ;
+    hao:dateArrivee "2020-11-02T08:00:00Z"^^xsd:dateTime ;
+    hao:identifiantPatient "HX-STAFF-02" ;
+    hao:identifiantSource "P-INF-04" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/pediatrie> ;
+    hao:occupeRole hao:role_infirmier .
+
+<https://sentinelle.example/id/demo/personne/P-MED-05> a hao:Personne ;
+    foaf:name "Mamadou Ba" ;
+    hao:dateArrivee "2015-02-01T08:00:00Z"^^xsd:dateTime ;
+    hao:dateDepart "2026-10-31T23:59:59Z"^^xsd:dateTime ;
+    hao:identifiantSource "P-MED-05" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/medecine_interne> ;
+    hao:occupeRole hao:role_medecin .
+
+<https://sentinelle.example/id/demo/personne/P-TEC-02> a hao:Personne ;
+    foaf:name "Moussa Kane" ;
+    hao:dateArrivee "2016-03-01T08:00:00Z"^^xsd:dateTime ;
+    hao:identifiantSource "P-TEC-02" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/dsi> ;
+    hao:occupeRole hao:role_admin_systeme,
+        hao:role_auditeur .
+
+<https://sentinelle.example/id/demo/service/infectiologie> a hao:ServiceHospitalier ;
+    rdfs:label "Maladies infectieuses"@fr ;
+    hao:estRattacheA <https://sentinelle.example/id/demo/service/hopital> .
+
+<https://sentinelle.example/id/demo/service/medecine_interne> a hao:ServiceHospitalier ;
+    rdfs:label "Médecine interne"@fr ;
+    hao:estRattacheA <https://sentinelle.example/id/demo/service/hopital> .
+
+<https://sentinelle.example/id/demo/systeme/base_dpi> a hao:SystemeInformatique ;
+    rdfs:label "Base de données du DPI"@fr .
+
+hao:donnees_vih a hao:CategorieDonnees ;
+    rdfs:label "données VIH"@fr ;
+    hao:niveauSensibilite 3 ;
+    hao:relevantDuService <https://sentinelle.example/id/demo/service/infectiologie> .
+
+hao:role_admin_systeme a hao:RoleTechnique ;
+    rdfs:label "rôle administrateur système"@fr ;
+    hao:incompatibleAvec hao:role_auditeur .
+
+<https://sentinelle.example/id/demo/patient/HX-0002> a hao:Patient ;
+    hao:identifiantPatient "HX-0002" .
+
+<https://sentinelle.example/id/demo/personne/P-INF-02> a hao:Personne ;
+    foaf:name "Seynabou Gueye" ;
+    hao:dateArrivee "2023-01-09T08:00:00Z"^^xsd:dateTime ;
+    hao:identifiantSource "P-INF-02" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/unite_crise> ;
+    hao:occupeRole hao:role_infirmier .
+
+<https://sentinelle.example/id/demo/personne/P-INF-03> a hao:Patient,
+        hao:Personne ;
+    foaf:name "Abdoulaye Cissé" ;
+    hao:dateArrivee "2024-05-02T08:00:00Z"^^xsd:dateTime ;
+    hao:identifiantPatient "HX-STAFF-01" ;
+    hao:identifiantSource "P-INF-03" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/urgences> ;
+    hao:occupeRole hao:role_infirmier .
+
+<https://sentinelle.example/id/demo/personne/P-MED-03> a hao:Personne ;
+    foaf:name "Khady Sarr" ;
+    hao:dateArrivee "2020-01-15T08:00:00Z"^^xsd:dateTime ;
+    hao:identifiantSource "P-MED-03" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/psychiatrie> ;
+    hao:occupeRole hao:role_medecin .
+
+<https://sentinelle.example/id/demo/personne/P-TEC-03> a hao:Personne ;
+    foaf:name "Awa Thiam" ;
+    hao:dateArrivee "2021-10-01T08:00:00Z"^^xsd:dateTime ;
+    hao:identifiantSource "P-TEC-03" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/dsi> ;
+    hao:occupeRole hao:role_auditeur .
+
+<https://sentinelle.example/id/demo/service/psychiatrie> a hao:ServiceHospitalier ;
+    rdfs:label "Service de psychiatrie"@fr ;
+    hao:estRattacheA <https://sentinelle.example/id/demo/service/hopital> .
+
+<https://sentinelle.example/id/demo/element/DOS-0001-donnees_cliniques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_cliniques du dossier DOS-0001"@fr ;
+    hao:aPourCategorie hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/element/DOS-0002-donnees_psychiatriques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_psychiatriques du dossier DOS-0002"@fr ;
+    hao:aPourCategorie hao:donnees_psychiatriques .
+
+<https://sentinelle.example/id/demo/element/DOS-0003-donnees_vih> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_vih du dossier DOS-0003"@fr ;
+    hao:aPourCategorie hao:donnees_vih .
+
+<https://sentinelle.example/id/demo/element/DOS-0005-donnees_cliniques> a hao:ElementDeDonnees ;
+    rdfs:label "donnees_cliniques du dossier DOS-0005"@fr ;
+    hao:aPourCategorie hao:donnees_cliniques .
+
+<https://sentinelle.example/id/demo/personne/P-MED-02> a hao:Personne ;
+    foaf:name "Ousmane Fall" ;
+    hao:dateArrivee "2019-09-01T08:00:00Z"^^xsd:dateTime ;
+    hao:identifiantSource "P-MED-02" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/urgences> ;
+    hao:occupeRole hao:role_medecin .
+
+<https://sentinelle.example/id/demo/personne/P-MED-04> a hao:Personne ;
+    foaf:name "Ibrahima Ndoye" ;
+    hao:dateArrivee "2018-06-01T08:00:00Z"^^xsd:dateTime ;
+    hao:identifiantSource "P-MED-04" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/infectiologie> ;
+    hao:occupeRole hao:role_medecin .
+
+<https://sentinelle.example/id/demo/service/dsi> a hao:ServiceHospitalier ;
+    rdfs:label "Direction des systèmes d'information"@fr ;
+    hao:estRattacheA <https://sentinelle.example/id/demo/service/hopital> .
+
+hao:role_auditeur a hao:RoleTechnique ;
+    rdfs:label "rôle auditeur"@fr .
+
+hao:role_infirmier a hao:RoleClinique ;
+    rdfs:label "rôle infirmier"@fr .
+
+<https://sentinelle.example/id/demo/personne/P-MED-01> a hao:Personne ;
+    foaf:name "Aminata Diop" ;
+    hao:dateArrivee "2021-03-01T08:00:00Z"^^xsd:dateTime ;
+    hao:identifiantSource "P-MED-01" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/medecine_interne> ;
+    hao:occupeRole hao:role_medecin .
+
+<https://sentinelle.example/id/demo/personne/P-TEC-01> a hao:Personne ;
+    foaf:name "Cheikh Diallo" ;
+    hao:dateArrivee "2017-07-01T08:00:00Z"^^xsd:dateTime ;
+    hao:identifiantSource "P-TEC-01" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/dsi> ;
+    hao:occupeRole hao:role_admin_systeme .
+
+<https://sentinelle.example/id/demo/service/hopital> a hao:Hopital ;
+    rdfs:label "Hôpital démo Sentinelle (fictif)"@fr .
+
+hao:role_medecin a hao:RoleClinique ;
+    rdfs:label "rôle médecin"@fr .
+
+<https://sentinelle.example/id/demo/compte/C-006> a hao:Compte ;
+    rdfs:label "fsene"@fr ;
+    hao:derniereConnexion "2026-11-28T02:00:00Z"^^xsd:dateTime ;
+    hao:estActif true ;
+    hao:identifiantSource "C-006" ;
+    hao:proprietaire <https://sentinelle.example/id/demo/personne/P-INF-01> .
+
+<https://sentinelle.example/id/demo/personne/P-INF-01> a hao:Personne ;
+    foaf:name "Fatou Sène" ;
+    hao:dateArrivee "2022-04-01T08:00:00Z"^^xsd:dateTime ;
+    hao:identifiantSource "P-INF-01" ;
+    hao:membreDe <https://sentinelle.example/id/demo/service/urgences> ;
+    hao:occupeRole hao:role_infirmier .
+
+<https://sentinelle.example/id/demo/service/urgences> a hao:ServiceHospitalier ;
+    rdfs:label "Service des urgences"@fr ;
+    hao:estRattacheA <https://sentinelle.example/id/demo/service/hopital> .
+
+hao:donnees_cliniques a hao:CategorieDonnees ;
+    rdfs:label "données cliniques"@fr ;
+    hao:niveauSensibilite 2 .
+
