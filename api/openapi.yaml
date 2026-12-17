@@ -249,6 +249,22 @@ paths:
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Tableau' } } } }
 
+  /etablissements/{etab}/rapport-conformite:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    get:
+      tags: [consultations]
+      summary: Rapport de conformité imprimable (EF-CON-06) sur une période ; périmètre du rôle
+      description: |
+        Document HTML autonome (styles intégrés, aucune ressource externe, aucun script) : volumes reçus,
+        exécutions, alertes par code, délais de traitement et de réponse, incidents confirmés, intégrité du
+        journal. Bornes en dates du fuseau de l'établissement, incluses ; par défaut le mois civil précédent.
+      parameters:
+        - { name: debut, in: query, schema: { type: string, format: date } }
+        - { name: fin, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { description: OK, content: { text/html: { schema: { type: string } } } }
+        '422': { $ref: '#/components/responses/Invalide' }
+
   /journal-audit:
     get:
       tags: [administration]

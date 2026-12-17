@@ -10,6 +10,7 @@ Le contrat qui fait foi est `api/openapi.yaml` (OpenAPI 3.1, validé). Ce docume
 - Verrou optimiste : toute transition envoie `version` ; si elle ne correspond pas, `409`.
 - Pagination : `page` (0..), `taille` (≤ 200), réponse `{contenu, total, page}`.
 - Journalisation : `GET /alertes/{id}`, toutes les consultations, l'export, toute écriture → `journal_audit_outil`.
+- Le rapport de conformité (`GET /etablissements/{etab}/rapport-conformite`, L7.2) est la seule route qui renvoie du HTML : un document autonome (styles intégrés, aucun script ni ressource externe, en-tête `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'`), `Cache-Control: no-store`, journalisé (`RAPPORT_CONFORMITE`). L'interface l'affiche dans un cadre `sandbox` sans `allow-scripts` et propose de l'imprimer ou de l'enregistrer.
 - `actionsPossibles` dans `AlerteDetail` est calculé par `AlerteWorkflow` pour l'utilisateur courant : l'interface n'affiche que ces boutons.
 
 ## Correspondance avec le projet du cours

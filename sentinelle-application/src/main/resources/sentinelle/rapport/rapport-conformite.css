@@ -1,0 +1,161 @@
+/* Rapport de conformité (L7.2) — identité « registre de veille » de l'interface :
+   papier sable, encre de nuit, accent safran ; imprimable en A4 sans perte. */
+:root {
+  --fond: #f4efe6; --papier: #fffcf6; --papier-2: #f8f3ea; --ligne: #e3dacb; --ligne-forte: #cfc3ae;
+  --encre: #161c2e; --encre-2: #3c4358; --encre-3: #5f6473;
+  --nuit: #0c1330; --nuit-2: #1e2a5e; --primaire: #2a3a8f; --safran: #e09a1b; --accent: #965a00;
+  --g-critique: #b3261e; --g-critique-fond: #fbe3e0; --g-elevee: #a54200; --g-elevee-fond: #fde8d6;
+  --g-moyenne: #7d6400; --g-moyenne-fond: #f6edc6; --g-faible: #36687a; --g-faible-fond: #dfedf1;
+  --ok: #186a4c; --ok-fond: #dcf0e6;
+  --titre: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --texte: 'Instrument Sans', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --code: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--fond); }
+body { margin: 0; padding: 40px 24px 64px; font: 14px/1.55 var(--texte); color: var(--encre);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.feuille { max-width: 900px; margin: 0 auto; background: var(--papier); border: 1px solid var(--ligne);
+  border-radius: 14px; box-shadow: 0 24px 60px -28px rgba(12, 19, 48, .35); overflow: hidden; }
+
+/* Bandeau */
+.bandeau { position: relative; background: var(--nuit); color: #f4efe6; padding: 34px 44px 30px; overflow: hidden; }
+.bandeau::before { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(520px 260px at 92% -30%, rgba(242, 181, 68, .38), transparent 70%),
+              radial-gradient(400px 220px at -10% 120%, rgba(58, 74, 148, .55), transparent 70%); }
+.bandeau > * { position: relative; }
+.surtitre { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .18em;
+  text-transform: uppercase; color: #c9cde0; }
+.surtitre .lampe { width: 9px; height: 9px; border-radius: 50%; background: var(--safran);
+  box-shadow: 0 0 0 4px rgba(224, 154, 27, .22); }
+h1 { font: 500 34px/1.12 var(--titre); margin: 14px 0 6px; letter-spacing: -.01em; }
+.sous-titre { font: italic 17px/1.4 var(--titre); color: #dfe2ef; margin: 0; }
+.meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 26px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, .16); padding-top: 16px; }
+.meta div { padding-right: 14px; }
+.meta dt { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #9aa1c0; margin: 0 0 3px; }
+.meta dd { margin: 0; font-size: 13.5px; color: #fffcf6; }
+
+main { padding: 8px 44px 40px; }
+section { padding-top: 26px; break-inside: auto; }
+h2 { display: flex; align-items: baseline; gap: 12px; font: 500 21px/1.2 var(--titre); margin: 0 0 14px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--ligne); break-after: avoid; }
+h2 .num { font: 600 12px var(--code); color: var(--accent); letter-spacing: .04em; }
+h3 { font: 600 12px var(--texte); letter-spacing: .12em; text-transform: uppercase; color: var(--encre-3); margin: 18px 0 8px; }
+p { margin: 0 0 10px; }
+.chapo { font: 16px/1.6 var(--titre); color: var(--encre-2); margin: 4px 0 18px; }
+.chapo strong { color: var(--encre); font-weight: 600; }
+
+/* Indicateurs */
+.cartes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.carte { background: var(--papier-2); border: 1px solid var(--ligne); border-radius: 12px; padding: 14px 16px 13px;
+  break-inside: avoid; position: relative; }
+.carte::before { content: ""; position: absolute; left: 16px; top: 0; width: 28px; height: 3px;
+  border-radius: 0 0 3px 3px; background: var(--primaire); }
+.carte.alerte::before { background: var(--g-critique); }
+.carte.safran::before { background: var(--safran); }
+.carte.ok::before { background: var(--ok); }
+.carte .etiquette { font-size: 11.5px; color: var(--encre-3); letter-spacing: .02em; }
+.carte .valeur { font: 500 32px/1.1 var(--titre); margin: 6px 0 4px; font-variant-numeric: lining-nums tabular-nums; }
+.carte .valeur small { font: 500 14px var(--texte); color: var(--encre-3); margin-left: 3px; }
+.carte .detail { font-size: 12px; color: var(--encre-2); }
+
+/* Répartition par gravité */
+.repartition { margin: 16px 0 2px; }
+.barre { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--ligne); }
+.barre span { display: block; height: 100%; }
+.legende { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 9px; font-size: 12.5px; color: var(--encre-2); }
+.g-CRITIQUE { --c: var(--g-critique); --cf: var(--g-critique-fond); }
+.g-ELEVEE { --c: var(--g-elevee); --cf: var(--g-elevee-fond); }
+.g-MOYENNE { --c: var(--g-moyenne); --cf: var(--g-moyenne-fond); }
+.g-FAIBLE { --c: var(--g-faible); --cf: var(--g-faible-fond); }
+.barre .g-CRITIQUE, .barre .g-ELEVEE, .barre .g-MOYENNE, .barre .g-FAIBLE { background: var(--c); }
+.pastille { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 7px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; color: var(--c); background: var(--cf); white-space: nowrap; }
+.legende .glyphe, .pastille .glyphe { color: var(--c); font-size: 10px; }
+
+/* Tableaux */
+table { width: 100%; border-collapse: collapse; font-size: 12.8px; font-variant-numeric: tabular-nums; }
+thead { display: table-header-group; }
+th { text-align: left; font: 600 10.5px var(--texte); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--encre-3); padding: 8px 10px; border-bottom: 1.5px solid var(--ligne-forte); background: var(--papier-2); }
+td { padding: 8px 10px; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+tr { break-inside: avoid; }
+tbody tr:nth-child(even) td { background: rgba(248, 243, 234, .55); }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.detections th:first-child, .detections td:first-child { width: 36%; }
+.detections th.n { white-space: normal; }
+td.zero { color: #a9a395; }
+tfoot td { font-weight: 600; border-top: 1.5px solid var(--ligne-forte); border-bottom: 0; background: var(--papier-2); }
+.code { display: inline-block; font: 600 11.5px var(--code); padding: 1px 6px; border-radius: 6px;
+  background: #e6e8f6; color: var(--primaire); letter-spacing: .02em; }
+.code.B { background: #fbecd0; color: var(--accent); }
+.libelle-code { color: var(--encre-2); }
+.vide { padding: 18px 20px; border: 1px dashed var(--ligne-forte); border-radius: 12px; color: var(--encre-3);
+  background: var(--papier-2); font-style: italic; }
+
+/* Délais */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mesure { border: 1px solid var(--ligne); border-radius: 12px; padding: 14px 16px; break-inside: avoid; }
+.mesure dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 8px 0 0; }
+.mesure dt { color: var(--encre-2); }
+.mesure dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Incidents */
+.incident { border: 1px solid var(--ligne); border-left: 4px solid var(--g-critique); border-radius: 10px;
+  padding: 12px 16px; margin: 0 0 10px; break-inside: avoid; background: var(--papier); }
+.incident .entete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.incident .titre { font-weight: 600; }
+.incident .quand { margin-left: auto; font-size: 12px; color: var(--encre-3); }
+.incident .faits { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 7px 0 0; font-size: 12.5px; color: var(--encre-2); }
+.incident .faits b { font-weight: 600; color: var(--encre); }
+.incident blockquote { margin: 9px 0 0; padding: 8px 12px; background: var(--papier-2); border-radius: 8px;
+  font: italic 13.5px/1.5 var(--titre); color: var(--encre); }
+
+/* Intégrité */
+.sceau { display: flex; gap: 16px; align-items: center; padding: 14px 18px; border-radius: 12px; break-inside: avoid; }
+.sceau.ok { --c: var(--ok); background: var(--ok-fond); color: var(--ok); }
+.sceau.ko { --c: var(--g-critique); background: var(--g-critique-fond); color: var(--g-critique); }
+.sceau .symbole { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 20px; font-weight: 700; background: var(--c); color: #fffcf6;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, .55); }
+.sceau strong { display: block; font: 600 15px var(--texte); }
+.sceau .explication { color: var(--encre-2); font-size: 12.8px; }
+
+/* Méthode et visa */
+.methode { font-size: 12px; color: var(--encre-3); columns: 2; column-gap: 28px; }
+.methode p { break-inside: avoid; }
+.visa { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-top: 18px; break-inside: avoid; }
+.visa div { border: 1px solid var(--ligne-forte); border-radius: 10px; padding: 10px 14px 46px; font-size: 11px;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--encre-3); }
+.pied span:last-child { white-space: nowrap; }
+.pied { display: flex; justify-content: space-between; gap: 16px; padding: 14px 44px; border-top: 1px solid var(--ligne);
+  font-size: 11px; color: var(--encre-3); background: var(--papier-2); }
+
+@page { size: A4; margin: 14mm 12mm 16mm;
+  @bottom-left { content: "Sentinelle · rapport de conformité · confidentiel"; font: 8pt sans-serif; color: #5f6473; }
+  @bottom-right { content: "Page " counter(page) " / " counter(pages); font: 8pt sans-serif; color: #5f6473; } }
+@media print {
+  html, body { background: #fff; }
+  body { padding: 0; font-size: 12.5px; }
+  .feuille { max-width: none; border: 0; border-radius: 0; box-shadow: none; }
+  .bandeau { padding: 26px 30px 22px; border-radius: 10px; }
+  main { padding: 0 2px; }
+  .pied { padding: 12px 2px; background: none; }
+  .cartes { grid-template-columns: repeat(4, 1fr); }
+  h2 { break-after: avoid; }
+  table { font-size: 11px; table-layout: fixed; }
+  th { padding: 6px 5px; letter-spacing: .04em; font-size: 9px; white-space: normal; }
+  td { padding: 6px 5px; }
+  .detections th:first-child, .detections td:first-child { width: 34%; }
+  .detections th:nth-child(2), .detections td:nth-child(2) { width: 12%; }
+  .meta dd { font-size: 12px; }
+}
+@media (max-width: 720px) {
+  body { padding: 0; }
+  .feuille { border-radius: 0; }
+  .bandeau, main, .pied { padding-left: 20px; padding-right: 20px; }
+  .meta, .cartes { grid-template-columns: 1fr 1fr; }
+  .duo, .visa { grid-template-columns: 1fr; }
+  .methode { columns: 1; }
+}

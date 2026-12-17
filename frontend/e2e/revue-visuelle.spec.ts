@@ -46,6 +46,12 @@ for (const theme of ['clair', 'sombre']) {
     await page.getByRole('tab', { name: 'Statistiques' }).click();
     await page.getByText('Accordés').waitFor();
     await photo(page, '07-statistiques', theme);
+    await page.getByRole('link', { name: 'Rapport de conformité' }).click();
+    await photo(page, '07b-rapport-periode', theme);
+    await page.getByRole('button', { name: 'Mois en cours' }).click();
+    await page.getByRole('button', { name: 'Établir le rapport' }).click();
+    await page.frameLocator('iframe[title="Rapport de conformité"]').getByText('Synthèse').waitFor();
+    await photo(page, '07c-rapport', theme);
     await deconnecter(page);
 
     await connecter(page, 'professionnel.demo');

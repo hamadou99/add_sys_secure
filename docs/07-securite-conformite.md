@@ -21,8 +21,8 @@ Le jeton porte un attribut `etablissements` (liste de codes) : un utilisateur ne
 | `ADMIN_PLATEFORME` | Créer des établissements, gérer les comptes de service. **Ne lit pas les alertes.** |
 | `ADMIN_ETABLISSEMENT` | Déposer des lots, lancer une exécution, paramétrer les détections, lire les rapports de lot. Lit les alertes B. |
 | `DPO` | Lire et traiter les alertes du volet A et A08 ; consultations C01–C05 ; rapport de conformité. |
-| `RSSI` | Lire et traiter les alertes du volet B, A05 et A08 ; consultations C02–C04. |
-| `AUDITEUR` | Lecture seule de tout l'établissement (alertes, preuves, historique, journal d'audit). Aucune transition. |
+| `RSSI` | Lire et traiter les alertes du volet B, A05 et A08 ; consultations C02–C04 ; rapport de conformité de son périmètre. |
+| `AUDITEUR` | Lecture seule de tout l'établissement (alertes, preuves, historique, journal d'audit, rapport de conformité). Aucune transition. |
 | `PROFESSIONNEL` | Voir uniquement « Mes alertes » à l'état `JUSTIFICATION_DEMANDEE` ou `JUSTIFICATION_RECUE` dont il est la personne concernée ; répondre. Ne voit ni la preuve technique, ni les autres alertes. |
 
 Le lien entre l'utilisateur Keycloak d'un professionnel et son `personne_id` passe par l'attribut utilisateur `personne_id`.

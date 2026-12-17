@@ -108,3 +108,50 @@ export async function deposerLot(etab: string, type: string, fichier: File) {
   }
   return (await reponse.json()) as Schemas['Lot'];
 }
+
+/**
+ * Rapport de conformité (L7.2) : document HTML autonome, lu avec le jeton puis affiché dans un
+ * cadre isolé ou enregistré tel quel.
+ */
+export async function rapportConformite(etab: string, debut: string, fin: string) {
+  const jeton = fournisseurJeton();
+  const params = new URLSearchParams({ debut, fin });
+  let reponse: Response;
+  try {
+    reponse = await fetch(
+      `${window.location.origin}/api/v1/etablissements/${encodeURIComponent(etab)}/rapport-conformite?${params.toString()}`,
+      {
+        headers: {
+          Accept: 'text/html, application/problem+json',
+          ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}),
+        },
+      },
+    );
+  } catch {
+    throw new ProblemeApi(0, 'Serveur injoignable', 'Vérifiez la connexion au réseau.');
+  }
+  if (!reponse.ok) {
+    let p: { title?: string; detail?: string } = {};
+    try {
+      p = await reponse.json();
+    } catch {
+      /* corps vide */
+    }
+    throw new ProblemeApi(reponse.status, p.title ?? TITRES[reponse.status] ?? 'Erreur', p.detail);
+  }
+  const disposition = reponse.headers.get('Content-Disposition') ?? '';
+  const nom = /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? `rapport-conformite-${etab}-${debut}_${fin}.html`;
+  return { html: await reponse.text(), nomFichier: nom };
+}
+
+/** Enregistre un texte comme fichier sur le poste. */
+export function enregistrer(contenu: string, type: string, nomFichier: string) {
+  const url = URL.createObjectURL(new Blob([contenu], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nomFichier;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}

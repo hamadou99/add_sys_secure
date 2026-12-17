@@ -89,13 +89,18 @@ export function Coquille() {
               </Lien>
             </>
           )}
+          {(consultationsVisibles(roles) || peut(roles, 'rapportConformite')) && (
+            <p className={s.navGroupe}>Explorer</p>
+          )}
           {consultationsVisibles(roles) && (
-            <>
-              <p className={s.navGroupe}>Explorer</p>
-              <Lien vers="/consultations" icone="loupe">
-                Consultations
-              </Lien>
-            </>
+            <Lien vers="/consultations" icone="loupe">
+              Consultations
+            </Lien>
+          )}
+          {peut(roles, 'rapportConformite') && (
+            <Lien vers="/rapport-conformite" icone="rapport">
+              Rapport de conformité
+            </Lien>
           )}
           {administrationVisible(roles) && <p className={s.navGroupe}>Administration</p>}
           {peut(roles, 'lots') && (
