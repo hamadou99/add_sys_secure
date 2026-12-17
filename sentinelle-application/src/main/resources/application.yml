@@ -17,6 +17,11 @@ spring:
           time_zone: UTC
   flyway:
     locations: classpath:db/migration
+    # L8.1 : en production, la migration est faite par le compte propriétaire (service « migration »,
+    # sn.sentinelle.exploitation.Migration) et SPRING_FLYWAY_ENABLED=false ; vide ici, le rappel
+    # afterMigrate.sql n'accorde aucun droit.
+    placeholders:
+      role_application: ${SENTINELLE_ROLE_APPLICATION:}
   servlet:
     multipart:
       # docs/07 §5 : 500 Mo au plus ; le fichier est copié sur disque en flux.
@@ -38,6 +43,8 @@ spring:
 
 sentinelle:
   cle-maitre: ${SENTINELLE_CLE_MAITRE:}
+  # L8.3 : rotation. Ancienne clé maître, le temps d'un redémarrage (RotationCleMaitre).
+  cle-maitre-precedente: ${SENTINELLE_CLE_MAITRE_PRECEDENTE:}
   iri-base: ${SENTINELLE_IRI_BASE:https://sentinelle.example/id/}
   tdb2: ${SENTINELLE_TDB2_REPERTOIRE:./donnees/tdb2}
   lots: ${SENTINELLE_LOTS_REPERTOIRE:./donnees/lots}
@@ -69,6 +76,12 @@ sentinelle:
   # établissement (EF-ADM-04). Par défaut chaque nuit à 2 h 30 (UTC).
   purge:
     cron: ${SENTINELLE_PURGE_CRON:0 30 2 * * *}
+  # L8.1 : sauvegarde du magasin TDB2 (N-Quads compressés), désactivée par défaut ; la pile de
+  # production l'active chaque nuit avant le pg_dump du service « sauvegarde ».
+  sauvegarde:
+    cron: ${SENTINELLE_SAUVEGARDE_CRON:-}
+    repertoire: ${SENTINELLE_SAUVEGARDE_REPERTOIRE:}
+    conservation: ${SENTINELLE_SAUVEGARDE_CONSERVATION:7}
 
 management:
   endpoints:
