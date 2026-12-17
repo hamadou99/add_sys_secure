@@ -151,7 +151,7 @@ class JournalAuditTest extends IntegrationTest {
     } finally {
       pool.shutdown();
     }
-    JournalAuditService.Verification v = journal.verifier();
+    JournalAuditService.Verification v = diagnostic();
     assertThat(v.integre()).as("rupture à %s", v.premiereRupture()).isTrue();
     assertThat(v.entreesVerifiees()).isGreaterThanOrEqualTo(64);
   }
@@ -169,6 +169,7 @@ class JournalAuditTest extends IntegrationTest {
             "10.0.0.1",
             ResultatJournal.SUCCES);
     journal.ecrire("dpo.jrnl", etab, "EXPORT", "/api/v1/x", "10.0.0.1", ResultatJournal.SUCCES);
+    assertThat(diagnostic().integre()).isTrue();
     mvc.perform(get("/api/v1/journal-audit/verification").with(en(Role.AUDITEUR)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.integre").value(true));
@@ -216,6 +217,19 @@ class JournalAuditTest extends IntegrationTest {
               });
     }
     assertThat(journal.verifier().integre()).isTrue();
+  }
+
+  /** Vérifie la chaîne et, en cas de rupture, affiche les lignes voisines (aide au diagnostic). */
+  private JournalAuditService.Verification diagnostic() {
+    JournalAuditService.Verification v = journal.verifier();
+    if (!v.integre()) {
+      jdbc.queryForList(
+              "SELECT * FROM journal_audit_outil WHERE id BETWEEN ? AND ? ORDER BY id",
+              v.premiereRupture() - 2,
+              v.premiereRupture() + 1)
+          .forEach(r -> System.out.println("RUPTURE " + r));
+    }
+    return v;
   }
 
   @Test
