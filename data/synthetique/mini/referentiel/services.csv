@@ -1,0 +1,12 @@
+service_id;libelle;rattache_a
+hopital;Centre hospitalier synthétique Sentinelle (fictif);
+urgences;Service des urgences;hopital
+medecine;Médecine interne;hopital
+chirurgie;Chirurgie;hopital
+pediatrie;Pédiatrie;hopital
+maternite;Maternité;hopital
+psychiatrie;Psychiatrie;hopital
+unite_crise;Unité de crise psychiatrique;psychiatrie
+infectiologie;Maladies infectieuses;hopital
+laboratoire;Laboratoire de biologie médicale;hopital
+dsi;Direction des systèmes d'information;hopital

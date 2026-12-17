@@ -4,6 +4,9 @@ et compare aux résultats attendus (docs/09-tests-et-qualite.md, section « Jeux
   1. « cours »      : le jeu de données du projet HealthAccessOnto (Turtle) ;
   2. « echantillon » : le jeu pivot CSV de data/samples/pivot, converti par pivot_vers_rdf.py.
 
+  3. « synthétique » : le jeu réduit data/synthetique/mini (tools/generer_jeu_synthetique.py) ;
+     les alertes doivent être exactement la vérité terrain attendu.csv (lot 4, L4.4).
+
 Usage : python tools/verifier_reference.py   (depuis la racine du dépôt ; rdflib >= 7)
 Les tests Java du module sentinelle-semantique doivent produire exactement les mêmes résultats.
 """
@@ -16,10 +19,13 @@ from rdflib.namespace import XSD
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pivot_vers_rdf import convertir  # noqa: E402
 import pseudonymiser  # noqa: E402
+import generer_jeu_synthetique  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
 # Graphe de référence du mapping, versionné pour MappingIsomorphismTest (Java, L2.5).
 TURTLE_REFERENCE = RACINE / "sentinelle-ingestion/src/test/resources/reference/echantillon-demo.ttl"
+# Jeu synthétique réduit versionné pour GoldenSyntheticTest (Java, L4.4) ; commande dans generation.txt.
+SYNTHETIQUE = RACINE / "data/synthetique/mini"
 HAO = Namespace("https://example.org/healthaccessonto#")
 PROV = Namespace("http://www.w3.org/ns/prov#")
 
@@ -149,6 +155,47 @@ def verifier_artefacts_ingestion(donnees: Graph) -> int:
     return (not a_jour) + vecteurs
 
 
+def verifier_synthetique() -> int:
+    """Le jeu réduit est à jour (régénéré à l'identique) ; ses alertes = attendu.csv, avec les
+    paramètres par défaut des détections (seuil 50, joursInactivite 90)."""
+    import csv
+    import filecmp
+    import tempfile
+    print("\n=== Jeu synthétique réduit (lot 4)")
+    erreurs = 0
+    commande = (SYNTHETIQUE / "generation.txt").read_text(encoding="utf-8").split()[2:]
+    with tempfile.TemporaryDirectory() as tmp:
+        jeu = generer_jeu_synthetique.Generateur(generer_jeu_synthetique.analyser(commande + ["--sortie", tmp]))
+        generer_jeu_synthetique.ecrire_jeu(jeu.generer(), Path(tmp))
+        versionnes = sorted(str(f.relative_to(SYNTHETIQUE)) for f in SYNTHETIQUE.rglob("*.csv"))
+        regeneres = sorted(str(f.relative_to(tmp)) for f in Path(tmp).rglob("*.csv"))
+        a_jour = versionnes == regeneres and all(
+            filecmp.cmp(SYNTHETIQUE / f, Path(tmp) / f, shallow=False) for f in versionnes)
+    erreurs += not a_jour
+    print(f"{'OK ' if a_jour else 'ERR'} {SYNTHETIQUE.relative_to(RACINE)} identique au générateur"
+          + ("" if a_jour else f" : régénérer avec python tools/generer_jeu_synthetique.py "
+                                f"{' '.join(commande)} --sortie {SYNTHETIQUE.relative_to(RACINE)}"))
+    attendu = {}
+    with (SYNTHETIQUE / "attendu.csv").open(encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter=";"):
+            attendu.setdefault(r["code"], set()).add(r["sujet_id"])
+    g = preparer(convertir(SYNTHETIQUE, "synth"))
+    liaisons = {"seuil": Literal(50, datatype=XSD.integer),
+                "dateReference": Literal("2026-12-01T00:00:00Z", datatype=XSD.dateTime),
+                "dateLimite": Literal("2026-09-02T00:00:00Z", datatype=XSD.dateTime)}
+    for f in sorted((RACINE / "ontology/detections").glob("*.rq")):
+        code = f.name[:3]
+        sujets = {str(r.sujet).rsplit("/", 1)[1]
+                  for r in g.query(f.read_text(encoding="utf-8"), initBindings=liaisons)}
+        manquants, en_trop = attendu.get(code, set()) - sujets, sujets - attendu.get(code, set())
+        ok = not manquants and not en_trop
+        erreurs += not ok
+        print(f"{'OK ' if ok else 'ERR'} {code} {len(sujets)} alerte(s) pour {len(attendu.get(code, ()))} attendue(s)"
+              + ("" if ok else f"   non détectées : {sorted(manquants)[:5]} ; hors vérité terrain : "
+                                f"{sorted(en_trop)[:5]}"))
+    return erreurs
+
+
 def main() -> int:
     erreurs = 0
     g = preparer(charger_cours())
@@ -162,6 +209,7 @@ def main() -> int:
     ech = preparer(donnees_ech)
     erreurs += verifier("echantillon", ech)
     erreurs += verifier_consultations_et_qualite(ech)
+    erreurs += verifier_synthetique()
     print("\nRésultat :", "conforme" if erreurs == 0 else f"{erreurs} écart(s)")
     return 1 if erreurs else 0
 
