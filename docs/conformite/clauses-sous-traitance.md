@@ -47,8 +47,9 @@ pivot CSV, sauvegardes PostgreSQL et N-Quads) puis détruit toutes les copies, y
 sauvegardes, dans un délai de [30] jours, et en remet une attestation. Les clés (clé maître,
 clés de pseudonymisation) restent la propriété exclusive de l'Établissement.
 
-**10. Propriété et licence.** [À rédiger après décision du porteur du projet sur la licence du
-logiciel : propriétaire ou GPL-3.0 — voir le README de ce répertoire, point 4.]
+**10. Propriété et licence.** [À rédiger avec le juriste. Le logiciel est propriétaire, tous
+droits réservés (fichier `LICENSE` du dépôt) : préciser le droit d'utilisation concédé à
+l'Établissement — voir le README de ce répertoire, point 4.]
 
 **11. Droit applicable.** Droit sénégalais, notamment la loi n° 2008-12 du 25 janvier 2008 sur la
 protection des données à caractère personnel et ses textes d'application [références à vérifier].

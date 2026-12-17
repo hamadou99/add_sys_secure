@@ -26,7 +26,7 @@ fait foi.
    données) ou simple fournisseur de logiciel (installation et exploitation entièrement par
    l'établissement, sans accès de l'éditeur). Les clauses de sous-traitance ne s'appliquent que
    dans le premier cas.
-4. **Licence du logiciel** : le `README.md` du dépôt annonce un code propriétaire, alors que le
-   fichier `LICENSE` est la GPL-3.0 et que le dépôt est public. Les conditions d'utilisation
-   accordées à l'établissement (et la clause « Propriété et licence » des clauses de
-   sous-traitance) dépendent de ce choix, qui reste à faire par le porteur du projet.
+4. **Licence du logiciel** : tranché le 2026-12-17, le logiciel est propriétaire, tous droits
+   réservés (fichier `LICENSE` du dépôt). Les conditions d'utilisation accordées à
+   l'établissement (contrat de licence, clause « Propriété et licence » des clauses de
+   sous-traitance) restent à rédiger avec le juriste.
