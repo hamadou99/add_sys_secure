@@ -40,6 +40,7 @@
     <maven-deploy-plugin.version>3.1.4</maven-deploy-plugin.version>
     <maven-enforcer-plugin.version>3.6.1</maven-enforcer-plugin.version>
     <hermit.version>1.4.5.519</hermit.version>
+    <openapi-generator.version>7.28.0</openapi-generator.version>
     <exec-maven-plugin.version>3.5.1</exec-maven-plugin.version>
     <jacoco.version>0.8.13</jacoco.version>
     <spotless.version>2.46.1</spotless.version>

@@ -7,6 +7,7 @@ COPY mvnw pom.xml ./
 COPY sentinelle-semantique/pom.xml sentinelle-semantique/
 COPY sentinelle-ingestion/pom.xml sentinelle-ingestion/
 COPY sentinelle-application/pom.xml sentinelle-application/
+COPY api/ api/
 COPY ontology/ ontology/
 COPY sentinelle-semantique/src/ sentinelle-semantique/src/
 COPY sentinelle-ingestion/src/ sentinelle-ingestion/src/
