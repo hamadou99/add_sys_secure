@@ -78,6 +78,8 @@ public final class MatriceAcces {
           // Rapport de conformité (L7.2) : DPO (docs/07 §2), RSSI et auditeur, chacun sur son
           // périmètre d'alertes.
           regle(HttpMethod.GET, ETAB + "/rapport-conformite", AUDITEUR, DPO, RSSI),
+          // Purge selon la durée de conservation (L7.4).
+          regle(HttpMethod.POST, ETAB + "/purges", ADMIN_ETABLISSEMENT),
           // Journal d'audit de l'outil (EF-ADM-03) : limité par le service aux établissements du
           // jeton ; la vérification ne renvoie que l'état de la chaîne.
           regle(HttpMethod.GET, API + "/journal-audit", ADMIN_ETABLISSEMENT, AUDITEUR),

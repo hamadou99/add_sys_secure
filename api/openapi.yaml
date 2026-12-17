@@ -265,6 +265,17 @@ paths:
         '200': { description: OK, content: { text/html: { schema: { type: string } } } }
         '422': { $ref: '#/components/responses/Invalide' }
 
+  /etablissements/{etab}/purges:
+    parameters: [ { $ref: '#/components/parameters/Etab' } ]
+    post:
+      tags: [etablissements]
+      summary: >-
+        Purger les données au-delà de la durée de conservation de l'établissement (ADMIN_ETABLISSEMENT, EF-ADM-04).
+        Également lancée chaque nuit par le planificateur. Le journal d'audit de l'outil n'est jamais purgé.
+      responses:
+        '200': { description: Purge effectuée, content: { application/json: { schema: { $ref: '#/components/schemas/BilanPurge' } } } }
+        '409': { $ref: '#/components/responses/Conflit' }
+
   /journal-audit:
     get:
       tags: [administration]
@@ -370,6 +381,18 @@ components:
             dureesMs: { type: object, additionalProperties: { type: integer } }
             alertesParCode: { type: object, additionalProperties: { type: object, properties: { nouvelles: { type: integer }, existantes: { type: integer } } } }
             erreur: { type: string }
+    BilanPurge:
+      type: object
+      description: Ce qui a été supprimé par une purge ; les données antérieures à `limite` sont concernées.
+      properties:
+        limite: { type: string, format: date-time, description: "Instant avant lequel les données sont purgées (maintenant − conservation)" }
+        conservationMois: { type: integer }
+        acces: { type: integer, description: Accès (faits RDF) supprimés }
+        sessions: { type: integer, description: Sessions à privilèges terminées supprimées }
+        relationsDeSoin: { type: integer, description: Relations de soin terminées supprimées }
+        triplets: { type: integer }
+        alertes: { type: integer, description: Alertes clôturées supprimées, avec leur historique }
+        lots: { type: integer, description: Lots d'ingestion supprimés (fichier déposé et rapport) }
     Regle:
       type: object
       properties:

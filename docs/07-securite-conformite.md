@@ -7,7 +7,7 @@ Sentinelle traite des **métadonnées d'accès à des données de santé** : qui
 - Patients : pseudonyme `HX-…` uniquement. HMAC-SHA256(identifiant patient, clé de l'établissement), tronqué à 16 caractères hexadécimaux, préfixe `HX-`. Le calcul est fait **chez l'établissement** de préférence (script fourni, lot 2) ; Sentinelle sait aussi le faire à l'ingestion (EF-ING-07).
 - Aucun nom de patient, aucune date de naissance, aucun contenu clinique : seule la **catégorie** de données consultée est connue.
 - Personnel : nom, service, rôles, dates d'arrivée et de départ. Nécessaire à l'attribuabilité.
-- Conservation paramétrable (défaut 24 mois), purge planifiée (EF-ADM-04).
+- Conservation paramétrable (défaut 24 mois), purge planifiée (EF-ADM-04). La purge (L7.4) tourne chaque nuit (`SENTINELLE_PURGE_CRON`, défaut 2 h 30 UTC) ou à la demande de l'administrateur de l'établissement (`POST /etablissements/{etab}/purges`). Limite = maintenant − `conservation_mois`. Elle supprime les faits d'accès antérieurs à la limite, les sessions à privilèges et relations de soin terminées avant la limite, les alertes **clôturées** dont l'événement, la dernière détection et le dernier geste de revue sont antérieurs à la limite (avec leur historique), et les lots d'ingestion terminés reçus avant la limite (ligne, rejets, fichier déposé). Une alerte encore en revue n'est jamais purgée ; les référentiels (personnes, comptes, rôles) sont un dernier état connu et restent. Le journal d'audit de l'outil n'est **jamais** purgé ; chaque purge y est inscrite (`PURGE`, bilan chiffré, sans identifiant).
 - Courriels (EF-REV-07, L7.1) : ni pseudonyme de patient, ni catégorie de données, ni nom de personne, ni commentaire de l'analyste ; seulement l'établissement, le code de détection, la date de l'événement et un lien vers Sentinelle, où l'accès est authentifié et journalisé. Un courriel par destinataire (aucune adresse n'est montrée aux autres). Les adresses sont lues dans Keycloak au moment de l'envoi (compte de service `sentinelle-annuaire`, lecture seule : `view-users`, `view-realm`) ; Sentinelle ne les stocke pas. Chaque envoi est journalisé (`NOTIFICATION`, nombre de destinataires, sans adresse).
 
 ## 2. Authentification et rôles
@@ -19,7 +19,7 @@ Le jeton porte un attribut `etablissements` (liste de codes) : un utilisateur ne
 | Rôle | Peut |
 |---|---|
 | `ADMIN_PLATEFORME` | Créer des établissements, gérer les comptes de service. **Ne lit pas les alertes.** |
-| `ADMIN_ETABLISSEMENT` | Déposer des lots, lancer une exécution, paramétrer les détections, lire les rapports de lot. Lit les alertes B. |
+| `ADMIN_ETABLISSEMENT` | Déposer des lots, lancer une exécution, paramétrer les détections, lire les rapports de lot, lancer une purge. Lit les alertes B. |
 | `DPO` | Lire et traiter les alertes du volet A et A08 ; consultations C01–C05 ; rapport de conformité. |
 | `RSSI` | Lire et traiter les alertes du volet B, A05 et A08 ; consultations C02–C04 ; rapport de conformité de son périmètre. |
 | `AUDITEUR` | Lecture seule de tout l'établissement (alertes, preuves, historique, journal d'audit, rapport de conformité). Aucune transition. |

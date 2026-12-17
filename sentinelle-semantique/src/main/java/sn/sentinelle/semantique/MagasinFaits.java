@@ -1,14 +1,21 @@
 package sn.sentinelle.semantique;
 
 import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.apache.jena.query.Dataset;
 import org.apache.jena.rdf.model.Model;
 import org.apache.jena.rdf.model.ModelFactory;
+import org.apache.jena.rdf.model.Property;
+import org.apache.jena.rdf.model.RDFNode;
 import org.apache.jena.rdf.model.Resource;
+import org.apache.jena.rdf.model.ResourceFactory;
+import org.apache.jena.rdf.model.Statement;
 import org.apache.jena.system.Txn;
 import org.apache.jena.tdb2.TDB2Factory;
+import org.apache.jena.vocabulary.RDF;
 
 /**
  * Magasin des faits RDF (L1.7) : TDB2 sur disque, un graphe nommé {@code
@@ -91,6 +98,82 @@ public final class MagasinFaits implements AutoCloseable {
   public void purger(String codeEtablissement) {
     String graphe = nomGraphe(codeEtablissement);
     Txn.executeWrite(dataset, () -> dataset.getNamedModel(graphe).removeAll());
+  }
+
+  /** Bilan d'une purge : événements retirés par type et triplets supprimés. */
+  public record BilanPurge(long acces, long sessions, long relationsDeSoin, long triplets) {}
+
+  private static final String HAO = "https://example.org/healthaccessonto#";
+  private static final Resource DEMANDE_ACCES =
+      ResourceFactory.createResource(HAO + "DemandeAcces");
+  private static final Resource SESSION =
+      ResourceFactory.createResource(HAO + "SessionPrivilegiee");
+  private static final Resource RELATION = ResourceFactory.createResource(HAO + "RelationDeSoin");
+
+  /**
+   * Purge selon la durée de conservation (EF-ADM-04) : retire les événements antérieurs à la
+   * limite, c'est-à-dire les accès ({@code hao:DemandeAcces}) dont {@code prov:startedAtTime} est
+   * avant la limite, et les sessions à privilèges et relations de soin <em>terminées</em> ({@code
+   * prov:endedAtTime}) avant la limite. Tous les triplets où ces événements sont sujet ou objet
+   * sont supprimés. Les référentiels (personnes, comptes, rôles, patients pseudonymisés) sont un
+   * dernier état connu et ne sont pas touchés ; une relation ou une session encore ouverte est
+   * conservée.
+   */
+  public BilanPurge purgerAvant(String codeEtablissement, Instant limite) {
+    String graphe = nomGraphe(codeEtablissement);
+    return Txn.calculateWrite(
+        dataset,
+        () -> {
+          Model faits = dataset.getNamedModel(graphe);
+          long avant = faits.size();
+          List<Resource> acces =
+              anterieurs(faits, DEMANDE_ACCES, DureeSessionEnricher.STARTED_AT_TIME, limite);
+          List<Resource> sessions =
+              anterieurs(faits, SESSION, DureeSessionEnricher.ENDED_AT_TIME, limite);
+          List<Resource> relations =
+              anterieurs(faits, RELATION, DureeSessionEnricher.ENDED_AT_TIME, limite);
+          for (List<Resource> evenements : List.of(acces, sessions, relations)) {
+            for (Resource e : evenements) {
+              faits.removeAll(e, null, null);
+              faits.removeAll(null, null, e);
+            }
+          }
+          return new BilanPurge(
+              acces.size(), sessions.size(), relations.size(), avant - faits.size());
+        });
+  }
+
+  /** Sujets du type donné dont la date (propriété {@code date}) est strictement avant la limite. */
+  private static List<Resource> anterieurs(
+      Model faits, Resource type, Property date, Instant limite) {
+    List<Resource> resultat = new ArrayList<>();
+    for (Resource sujet : faits.listSubjectsWithProperty(RDF.type, type).toList()) {
+      Statement s = sujet.getProperty(date);
+      if (s == null) {
+        continue;
+      }
+      RDFNode valeur = s.getObject();
+      Instant instant = instant(valeur);
+      if (instant != null && instant.isBefore(limite)) {
+        resultat.add(sujet);
+      }
+    }
+    return resultat;
+  }
+
+  private static Instant instant(RDFNode valeur) {
+    if (!valeur.isLiteral()) {
+      return null;
+    }
+    try {
+      return Instant.parse(valeur.asLiteral().getLexicalForm());
+    } catch (java.time.format.DateTimeParseException e) {
+      try {
+        return java.time.OffsetDateTime.parse(valeur.asLiteral().getLexicalForm()).toInstant();
+      } catch (java.time.format.DateTimeParseException e2) {
+        return null;
+      }
+    }
   }
 
   @Override
