@@ -1,0 +1,6 @@
+personne_id;nom;service_id;roles;date_arrivee;date_depart;patient_pseudo
+P-INF-01;Fatou Sène;urgences;role_infirmier;2022-04-01T08:00:00Z;;
+P-INF-03;Abdoulaye Cissé;urgences;role_infirmier;;;HX-STAFF-01
+P-MED-01;Aminata Diop;medecine_interne;role_medecin;;;
+P-MED-05;Mamadou Ba;medecine_interne;role_medecin;;2026-10-31T23:59:59Z;
+P-TEC-01;Cheikh Diallo;dsi;role_admin_systeme;;;

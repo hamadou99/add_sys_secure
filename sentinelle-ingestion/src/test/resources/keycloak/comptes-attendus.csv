@@ -1,0 +1,6 @@
+compte_id;login;systeme_id;proprietaire_id;privilegie;actif;derniere_connexion
+annuaire-acisse;acisse;annuaire;P-INF-03;false;true;
+annuaire-adiop;adiop;annuaire;P-MED-01;false;true;
+annuaire-cdiallo;cdiallo;annuaire;P-TEC-01;true;true;
+annuaire-fsene;fsene;annuaire;P-INF-01;false;true;2026-11-28T02:00:00Z
+annuaire-mba;mba;annuaire;P-MED-05;false;false;

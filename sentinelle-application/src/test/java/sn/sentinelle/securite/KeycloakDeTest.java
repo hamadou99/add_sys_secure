@@ -15,16 +15,31 @@ import org.testcontainers.images.builder.Transferable;
 /**
  * Un seul Keycloak 26 pour tous les tests qui en ont besoin, démarré à la première utilisation :
  *
- * <p>realm {@code sentinelle} de {@code deploy/keycloak/realm-sentinelle.json}, avec le flux « mot
- * de passe » ouvert pour {@code sentinelle-web} et sans action imposée aux utilisateurs de
- * démonstration (pour obtenir des jetons sans navigateur).
+ * <ul>
+ *   <li>realm {@code sentinelle} : {@code deploy/keycloak/realm-sentinelle.json}, avec le flux «
+ *       mot de passe » ouvert pour {@code sentinelle-web} et sans action imposée aux utilisateurs
+ *       de démonstration (pour obtenir des jetons sans navigateur) ;
+ *   <li>realm {@code hopital} : IAM fictif d'un hôpital ({@code
+ *       sentinelle-ingestion/src/test/resources/keycloak/realm-hopital.json}), source de
+ *       l'adaptateur L7.3.
+ * </ul>
  */
 public final class KeycloakDeTest {
 
   static final String MOT_DE_PASSE = "demo-a-changer";
   public static final String SECRET_ANNUAIRE = "secret-annuaire-de-test";
+  public static final String SECRET_EXPORT = "secret-export-de-test";
 
   private static final Path REALM = Path.of("..", "deploy", "keycloak", "realm-sentinelle.json");
+  private static final Path HOPITAL =
+      Path.of(
+          "..",
+          "sentinelle-ingestion",
+          "src",
+          "test",
+          "resources",
+          "keycloak",
+          "realm-hopital.json");
 
   private static final GenericContainer<?> KEYCLOAK =
       new GenericContainer<>("keycloak/keycloak:26.0")
@@ -34,9 +49,11 @@ public final class KeycloakDeTest {
           .withEnv("SENTINELLE_ANNUAIRE_SECRET", SECRET_ANNUAIRE)
           .withCopyToContainer(
               Transferable.of(realmSentinelle()), "/opt/keycloak/data/import/realm-sentinelle.json")
+          .withCopyToContainer(
+              Transferable.of(lire(HOPITAL)), "/opt/keycloak/data/import/realm-hopital.json")
           .withExposedPorts(8080)
           .waitingFor(
-              Wait.forHttp("/auth/realms/sentinelle")
+              Wait.forHttp("/auth/realms/hopital")
                   .forStatusCode(200)
                   .withStartupTimeout(Duration.ofMinutes(4)));
 
