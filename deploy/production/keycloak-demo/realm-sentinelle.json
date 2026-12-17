@@ -154,7 +154,7 @@
     {
       "clientId": "sentinelle-demo",
       "name": "Chargement de la démonstration",
-      "description": "Compte de service de tools/charger_demo.py (L8.5) : établissement demo seulement. Absent du realm de production.",
+      "description": "Compte de service de tools/charger_demo.py (L8.5) : charge l'établissement demo et relie professionnel.demo à une personne du jeu généré. Realm de démonstration seulement.",
       "enabled": true,
       "publicClient": false,
       "clientAuthenticatorType": "client-secret",
@@ -382,6 +382,12 @@
       "attributes": {
         "etablissements": [
           "demo"
+        ]
+      },
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "manage-users"
         ]
       }
     }

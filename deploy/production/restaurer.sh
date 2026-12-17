@@ -72,5 +72,5 @@ fi
 
 echo "7/7 Redémarrage"
 dc up -d
-echo "Restauration terminée. Contrôle final : écran « Journal d'audit » > « Vérifier l'intégrité »,"
+echo "Restauration terminée. Contrôle final : Administration > Journal d'audit, bouton « Vérifier »,"
 echo "puis redéposer les lots reçus après $(echo "$tdb2" | sed 's/^tdb2-//; s/\.nq\.gz$//') (voir le guide d'exploitation)."

@@ -39,6 +39,8 @@ verifier "TLS 1.1 refusé" \
   "! echo | openssl s_client -connect 127.0.0.1:${port} -servername ${hote} -tls1_1"
 verifier "realm sentinelle publié" \
   "curl_ -fsS $base/auth/realms/sentinelle/.well-known/openid-configuration | grep -q '\"issuer\":\"${base%:443}/auth/realms/sentinelle\"'"
+verifier "adresses OpenID publiques (aucun port interne dans le point de jeton)" \
+  "curl_ -fsS $base/auth/realms/sentinelle/.well-known/openid-configuration | grep -q '\"token_endpoint\":\"${base%:443}/auth/realms/sentinelle/protocol'"
 verifier "API refusée sans jeton (401)" \
   "[ \"\$(curl_ -s -o /dev/null -w '%{http_code}' $base/api/v1/etablissements)\" = 401 ]"
 verifier "console d'administration Keycloak non publiée (404)" \

@@ -9,7 +9,10 @@
 3. crée l'établissement « demo » s'il n'existe pas ;
 4. dépose les 12 fichiers dans l'ordre recommandé et attend chaque lot ;
 5. lance une exécution des 15 détections et attend son rapport ;
-6. compare les alertes produites à la vérité terrain du générateur (attendu.csv).
+6. compare les alertes produites à la vérité terrain du générateur (attendu.csv) ;
+7. relie le compte professionnel.demo à l'auteur d'un accès hors relation de soin (A01), pour
+   jouer la demande de justification (API d'administration de Keycloak : sur la pile de
+   production, --keycloak-admin https://localhost:9443/auth, port réservé à l'hôte).
 
 Sans dépendance hors de la bibliothèque standard. Code 0 si toutes les alertes attendues sont là
 et aucune autre. Refuse de recharger un établissement qui a déjà des lots (installation vierge ou
@@ -126,6 +129,47 @@ def attendre(lire, fini, quoi, delai=900):
         time.sleep(1)
 
 
+def lier_professionnel(client, a, jeu):
+    """Donne à professionnel.demo le personne_id de l'auteur d'un accès A01 du jeu généré."""
+    with open(jeu / "attendu.csv", encoding="utf-8") as f:
+        attendu = list(csv.DictReader(f, delimiter=";"))
+    # Un accès A01 seul (pas aussi A05, rôle technique) : le cas d'un soignant, le plus parlant.
+    a05 = {l["sujet_id"] for l in attendu if l["code"] == "A05"}
+    a01 = sorted(l["sujet_id"] for l in attendu if l["code"] == "A01" and l["sujet_id"] not in a05)
+    with open(jeu / "personnes.csv", encoding="utf-8") as f:
+        noms = {l["personne_id"]: l["nom"] for l in csv.DictReader(f, delimiter=";")}
+    with open(jeu / "acces.csv", encoding="utf-8") as f:
+        auteur = next(l["personne_id"] for l in csv.DictReader(f, delimiter=";")
+                      if l["acces_id"] == a01[0])
+    racine = (a.keycloak_admin or a.keycloak or a.url.rstrip("/") + "/auth").rstrip("/")
+    base = f"{racine}/admin/realms/{a.realm}/users"
+
+    def admin(methode, url, corps=None):
+        req = urllib.request.Request(url, method=methode,
+                                     data=None if corps is None else json.dumps(corps).encode())
+        req.add_header("Authorization", "Bearer " + client._jeton())
+        req.add_header("Content-Type", "application/json")
+        with urllib.request.urlopen(req, context=client.contexte, timeout=30) as r:
+            texte = r.read()
+        return json.loads(texte) if texte else None
+
+    try:
+        trouves = admin("GET", f"{base}?exact=true&username={urllib.parse.quote(a.professionnel)}")
+        if not trouves:
+            print(f"    compte {a.professionnel} absent : étape sautée")
+            return
+        utilisateur = admin("GET", f"{base}/{trouves[0]['id']}")
+        attributs = utilisateur.get("attributes") or {}
+        attributs["personne_id"] = [auteur]
+        utilisateur["attributes"] = attributs
+        admin("PUT", f"{base}/{trouves[0]['id']}", utilisateur)
+    except (urllib.error.URLError, OSError) as e:
+        print(f"    API d'administration de Keycloak injoignable ({e}) : étape sautée ;"
+              " sur la pile de production, ajouter --keycloak-admin https://localhost:9443/auth")
+        return
+    print(f"    {a.professionnel} = {noms.get(auteur, auteur)} ({auteur}), auteur de l'accès {a01[0]} (A01)")
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--url", required=True, help="adresse de Sentinelle (ex. https://sentinelle.local)")
@@ -138,6 +182,9 @@ def main() -> int:
     p.add_argument("--patients", type=int, default=6000)
     p.add_argument("--jours", type=int, default=30)
     p.add_argument("--graine", type=int, default=42)
+    p.add_argument("--keycloak-admin", help="racine de Keycloak pour l'API d'administration"
+                   " (défaut : --keycloak ; pile de production : https://localhost:9443/auth)")
+    p.add_argument("--professionnel", default="professionnel.demo")
     p.add_argument("--cacert", help="certificat d'autorité (certificat auto-signé de la pile)")
     a = p.parse_args()
     secret = os.environ.get("SENTINELLE_DEMO_SECRET")
@@ -216,7 +263,10 @@ def main() -> int:
     print(f"    {len(obtenues)} alertes ; attendues {len(attendues)} ; manquantes {len(manquantes)} ;"
           f" en trop {len(en_trop)}")
 
-    print(f"6/6 Démonstration prête en {time.time() - debut:.0f} s. Scénario : docs/demo/scenario-10-minutes.md")
+    print("6/6 Compte du professionnel")
+    lier_professionnel(client, a, jeu)
+
+    print(f"Démonstration prête en {time.time() - debut:.0f} s. Scénario : docs/demo/scenario-10-minutes.md")
     print(f"    Interface : {a.url.rstrip('/')}/  (comptes dpo.demo, rssi.demo, professionnel.demo…)")
     return 0 if not manquantes and not en_trop else 1
 
