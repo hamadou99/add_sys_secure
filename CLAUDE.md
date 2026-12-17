@@ -60,6 +60,7 @@ python tools/verifier_reference.py               # oracle sémantique (rdflib, p
 ./mvnw -pl sentinelle-semantique test             # tests du moteur seul
 ./mvnw -pl sentinelle-application -am -Pperf test  # mesure ENF-01 sur 100 000 accès synthétiques → docs/perf/
 cd frontend && npm ci && npm test && npm run build
+cd frontend && KEYCLOAK_ADMIN_PASSWORD=… SENTINELLE_URL=http://localhost:3000 npx playwright test  # e2e + axe (pile démarrée)
 cp .env.example .env                              # puis remplacer les valeurs
 docker compose --env-file .env -f deploy/docker-compose.yml up -d   # pile complète locale
 ```

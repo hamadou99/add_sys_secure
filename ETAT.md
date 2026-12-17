@@ -2,8 +2,8 @@
 
 Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 
-**Lot en cours** : Lot 5 — Sécurité et revue (réalisé, en revue) ; prochain : Lot 6 — Interface
-**Dernière mise à jour** : 2026-12-17 (lot 5 réalisé, PR ouverte)
+**Lot en cours** : Lot 6 — Interface (réalisé, en revue) ; prochain : Lot 7 — Confort
+**Dernière mise à jour** : 2026-12-17 (lot 6 réalisé, PR ouverte)
 
 ## Déjà fait avant le lot 0
 
@@ -73,7 +73,15 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 - **CA du lot 5** : matrice de transitions entièrement testée (`AlerteWorkflowTest`, 840 cas) ; tests de sécurité verts (`SecuriteRoutesTest`, 172 cas, `KeycloakRealmTest`) ; journal intègre sous concurrence et rupture détectée (`JournalAuditTest`) ; oracle conforme ; `./mvnw verify` vert.
 
 ## Lot 6 — Interface
-- [ ] L6.1 · [ ] L6.2 · [ ] L6.3 · [ ] L6.4 · [ ] L6.5 · [ ] L6.6 · [ ] L6.7 · [ ] L6.8
+- [x] L6.1 Socle `frontend/` — 2026-12-17. Vite 8, React 18, TypeScript strict (`noUncheckedIndexedAccess`), React Router 7, TanStack Query 5, CSS modules, polices embarquées (Fraunces, Instrument Sans, JetBrains Mono ; aucun CDN). Types générés depuis `api/openapi.yaml` par `openapi-typescript` (scripts `pre*`, fichier non versionné) et client `openapi-fetch`. OIDC Authorization Code + PKCE (`oidc-client-ts`, jetons en `sessionStorage`), rôles et établissements lus dans le jeton, sélecteur d'établissement. Identité visuelle « registre de veille » : clair et sombre (préférence système ou choix mémorisé), gravité par couleur, symbole et libellé. Image `frontend/Dockerfile` (nginx non root) : `/config.json` produit au démarrage depuis l'environnement, proxy `/api`, CSP stricte.
+- [x] L6.2 Tableau de bord — 2026-12-17. Indicateurs EF-IHM-01 (ouvertes par gravité et par volet, courbe des nouvelles alertes et clôtures sur 30 jours avec info-bulle et vue tableau, délai médian, taux de faux positifs par code, dernière exécution). Route `GET /tableau-de-bord` réalisée côté serveur (`TableauDeBordService`), limitée au périmètre du rôle.
+- [x] L6.3 Liste des alertes — 2026-12-17. Filtres dans l'URL (code, volet, gravité, statut, période, personne, service), regroupement par sujet, tri, pagination, export CSV avec les mêmes filtres. Gravité en couleur et en texte.
+- [x] L6.4 Détail d'une alerte — 2026-12-17. Explication en tête, faits, autres codes du même sujet, preuve repliable, historique chronologique ; seuls les boutons de `actionsPossibles` ; dialogue de clôture avec qualification obligatoire et commentaire ; conflit de version (409) expliqué et vue rechargée.
+- [x] L6.5 Mes alertes — 2026-12-17. Vue du professionnel : message de la demande, réponse de 10 à 2 000 caractères avec compteur, sans preuve ni nom.
+- [x] L6.6 Consultations — 2026-12-17. Équipe de soin d'un patient (C01), piste d'audit d'un dossier (C05), matrice des politiques (C02), statistiques (C03, C04). Routes `GET /consultations/*` réalisées côté serveur (`ConsultationService`, requêtes de `ontology/consultations` exécutées telles quelles par `MoteurConsultation`). `ConsultationApiTest`.
+- [x] L6.7 Administration — 2026-12-17. Dépôt glisser-déposer avec file triée dans l'ordre recommandé, suivi des lots et rapport qualité (rejets, violations SHACL), paramètres des détections, exécutions (lancement et rapport par code), journal d'audit avec vérification de l'intégrité, établissements (administrateur de plateforme).
+- [x] L6.8 Tests — 2026-12-17. Vitest + Testing Library : 24 tests (formats, jeton, droits, tableau de bord, liste, détail, Mes alertes), axe-core sur chaque écran testé. Playwright (`frontend/e2e`) : parcours « DPO demande une justification → professionnel répond → DPO clôt » avec de vrais comptes Keycloak (TOTP compris) ; axe-core dans Chromium sur les 4 écrans principaux, thème clair et sombre ; captures de revue visuelle (`E2E_CAPTURES=dossier`).
+- **CA du lot 6** : parcours e2e vert contre Keycloak et PostgreSQL de la pile Compose, application et interface servies comme en production (jar de l'application, image nginx de l'interface) — voir « Écarts » ; interface entièrement en français ; axe sans erreur grave ni sérieuse sur tableau de bord, liste, détail et Mes alertes (règles WCAG 2.1 AA, contraste compris, deux thèmes) ; `npm audit` sans vulnérabilité ; oracle conforme ; `./mvnw verify` vert.
 
 ## Lot 7 — Confort
 - [ ] L7.1 · [ ] L7.2 · [ ] L7.3 · [ ] L7.4
@@ -139,6 +147,12 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 | 2026-12-17 | L5.5 | Le hachage couvre aussi `etablissement_code` et `adresse_ip` (`docs/07` §4 mis à jour). | Sinon on pourrait changer l'établissement ou l'adresse d'une entrée sans rompre la chaîne. |
 | 2026-12-17 | L5.5 | Le journal est écrit après la réponse (`afterCompletion`), dans sa propre transaction ; un échec d'écriture est consigné en ERROR sans annuler l'action. Les listes d'alertes sont journalisées (`LISTE_ALERTES`), pas les lectures de lots, d'exécutions ni de règles. Un 401 n'est pas journalisé (aucun auteur identifiable). | Une écriture dans la transaction métier tiendrait le verrou du journal pendant les dépôts ; ENF-04 vise toutes les lectures d'alertes. |
 | 2026-12-17 | L5.6 | Identité des tests d'intégration : `@WithMockJwt` sur la classe, lu par `IntegrationTest` pour la requête par défaut de `MockMvc` (donc valable dès `@BeforeAll`), surchargeable par `.with(Jetons.jeton(...))`. | `@WithSecurityContext` ne s'applique pas aux `@BeforeAll` des classes `PER_CLASS`. |
+| 2026-12-17 | L6.2, L6.6 | Routes `tableau-de-bord` et `consultations/*` réalisées au lot 6 (elles répondaient 501). Une consultation recopie le graphe de l'établissement, la TBox et les règles à chaque appel. | L'interface en a besoin ; mêmes actifs que les détections, sans requête réécrite. Coût acceptable sur l'échantillon (voir « Idées »). |
+| 2026-12-17 | L6.1 | Types de l'API générés à la construction (`npm run generer:api`), non versionnés. | `api/openapi.yaml` fait foi ; un fichier généré versionné pourrait diverger. |
+| 2026-12-17 | L6.1 | Configuration OIDC lue à l'exécution dans `/config.json` (produit par nginx depuis l'environnement), pas à la construction. | Une même image sert tous les établissements et environnements. `KEYCLOAK_ORIGINE_PUBLIQUE` ajouté à `.env.example` pour la CSP. |
+| 2026-12-17 | L6.1 | Droits de l'interface (`src/lib/roles.ts`) recopiés de `MatriceAcces` ; ils ne servent qu'à masquer des menus, l'API reste seule juge. | Un test (`roles.test.ts`) fixe la copie ; une divergence ne donne aucun accès. |
+| 2026-12-17 | L6.8 | Le parcours e2e réinitialise par l'API d'administration Keycloak le mot de passe et le TOTP des comptes de démonstration (`KEYCLOAK_ADMIN_PASSWORD` requis) et enrôle le TOTP avec `otplib`. | Les comptes du realm ont un mot de passe temporaire et un TOTP obligatoire ; Keycloak refuse de rejouer un même code, d'où l'attente d'un code neuf. |
+| 2026-12-17 | L6.8 | Couleurs du thème clair assombries (texte secondaire, accent, gravité élevée, statuts) après le contrôle axe dans un vrai navigateur. | jsdom ne calcule pas le contraste ; Chromium l'a signalé (< 4,5:1). |
 
 ## Écarts et problèmes ouverts
 - ENF-01 a été mesuré dans l'environnement de travail (conteneur Linux, 4 vCPU, 13,4 Gio visibles, disque non caractérisé), proche de la machine de référence mais pas identique. À refaire sur la machine cible du pilote (lot 8) avec `-Pperf`.
@@ -147,9 +161,12 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 - Une exécution de détection met à jour les alertes ouvertes qu'elle retrouve (date de détection) : leur version augmente, et une transition préparée avant l'exécution reçoit 409 (à recharger). À revoir si cela gêne en pratique.
 - Limitation de débit de l'API (`docs/07` §5) non réalisée : elle n'est rattachée à aucun lot du plan.
 - Réimporter `roles.csv` remplace les sujets « rôle » et efface donc les incompatibilités déjà chargées : il faut redéposer `roles_incompatibles.csv` ensuite (ordre de dépôt du lot 3). Une suppression d'incompatibilité n'est pas possible par dépôt (mode ajout).
+- Image de l'interface : `docker build` échoue à `npm ci` dans l'environnement de travail (pas de réseau pendant la construction). L'image nginx a été vérifiée avec un `dist` construit sur l'hôte ; le parcours e2e a tourné contre cette image et l'application lancée en jar. `docker compose --profile ui up` complet reste à faire sur une machine avec réseau (CI ou pilote).
 - Licence : le README parle de code propriétaire alors que `LICENSE` est la GPL-3.0. Question ouverte avec le porteur du projet, non traitée ici.
 
 ## Idées pour plus tard
+- Consultations : garder en cache le modèle inféré d'un établissement (invalidé par un nouveau lot) au lieu de le recalculer à chaque appel.
+- Lancer le parcours Playwright en CI sur la pile Compose complète.
 - Volume ENF-02 (3 millions d'accès) : à 100 000 accès, le traitement de `acces.csv` (copie du graphe, règles et SHACL sur tout le graphe) prend 31 s et le chargement de l'exécution 12 s ; les deux croissent avec le volume total. Pistes, dans l'ordre de `docs/03` §4 : fenêtre glissante, SHACL limité aux sujets du lot et à leur voisinage, graphe d'inférences persistant.
 - Filtrer au chargement le bruit des avertissements Jena sur les IRI `urn:swrl#…` de l'ontologie (journaux de démarrage très verbeux).
 - Décision d'accès en temps réel (point de décision ABAC) : hors MVP, risque clinique.
