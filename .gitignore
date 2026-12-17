@@ -9,3 +9,6 @@ dist/
 __pycache__/
 /var/
 /data/synthetique/
+
+# Données locales de l'application (TDB2, lots reçus) quand elle tourne hors Docker
+donnees/

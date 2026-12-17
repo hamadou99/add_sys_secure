@@ -1,0 +1,8 @@
+# Surcharges des tests (classpath:/config/ prime sur classpath:/application.yml).
+# Clé maître de test uniquement : 32 octets de zéros, jamais utilisée hors des tests.
+sentinelle:
+  cle-maitre: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  tdb2: ""
+  lots: ${java.io.tmpdir}/sentinelle-tests/${random.uuid}/lots
+  detection:
+    cron: "-"

@@ -118,16 +118,16 @@ paths:
       tags: [alertes]
       summary: Rechercher les alertes (filtrées selon le rôle, voir docs/07)
       parameters:
-        - { name: code, in: query, schema: { type: array, items: { type: string, pattern: '^[AB][0-9]{2}$' } }, style: form, explode: true }
-        - { name: volet, in: query, schema: { type: string, enum: [A, B] } }
-        - { name: gravite, in: query, schema: { type: array, items: { $ref: '#/components/schemas/Gravite' } } }
-        - { name: statut, in: query, schema: { type: array, items: { $ref: '#/components/schemas/StatutAlerte' } } }
-        - { name: depuis, in: query, schema: { type: string, format: date-time } }
-        - { name: jusqua, in: query, schema: { type: string, format: date-time } }
-        - { name: personne, in: query, description: personne_id source, schema: { type: string } }
-        - { name: service, in: query, schema: { type: string } }
-        - { name: regrouperParSujet, in: query, schema: { type: boolean, default: false } }
-        - { name: tri, in: query, schema: { type: string, enum: [gravite, horodatage, statut], default: gravite } }
+        - { $ref: '#/components/parameters/FiltreCode' }
+        - { $ref: '#/components/parameters/FiltreVolet' }
+        - { $ref: '#/components/parameters/FiltreGravite' }
+        - { $ref: '#/components/parameters/FiltreStatut' }
+        - { $ref: '#/components/parameters/FiltreDepuis' }
+        - { $ref: '#/components/parameters/FiltreJusqua' }
+        - { $ref: '#/components/parameters/FiltrePersonne' }
+        - { $ref: '#/components/parameters/FiltreService' }
+        - { $ref: '#/components/parameters/RegrouperParSujet' }
+        - { $ref: '#/components/parameters/TriAlertes' }
         - { $ref: '#/components/parameters/Page' }
         - { $ref: '#/components/parameters/Taille' }
       responses:
@@ -138,6 +138,17 @@ paths:
     get:
       tags: [alertes]
       summary: Export CSV de la recherche (mêmes filtres que la liste)
+      parameters:
+        - { $ref: '#/components/parameters/FiltreCode' }
+        - { $ref: '#/components/parameters/FiltreVolet' }
+        - { $ref: '#/components/parameters/FiltreGravite' }
+        - { $ref: '#/components/parameters/FiltreStatut' }
+        - { $ref: '#/components/parameters/FiltreDepuis' }
+        - { $ref: '#/components/parameters/FiltreJusqua' }
+        - { $ref: '#/components/parameters/FiltrePersonne' }
+        - { $ref: '#/components/parameters/FiltreService' }
+        - { $ref: '#/components/parameters/RegrouperParSujet' }
+        - { $ref: '#/components/parameters/TriAlertes' }
       responses:
         '200': { description: OK, content: { text/csv: { schema: { type: string } } } }
 
@@ -274,6 +285,16 @@ components:
     AlerteId: { name: alerteId, in: path, required: true, schema: { type: string, format: uuid } }
     Page: { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
     Taille: { name: taille, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+    FiltreCode: { name: code, in: query, schema: { type: array, items: { type: string, pattern: '^[AB][0-9]{2}$' } }, style: form, explode: true }
+    FiltreVolet: { name: volet, in: query, schema: { type: string, enum: [A, B] } }
+    FiltreGravite: { name: gravite, in: query, schema: { type: array, items: { $ref: '#/components/schemas/Gravite' } } }
+    FiltreStatut: { name: statut, in: query, schema: { type: array, items: { $ref: '#/components/schemas/StatutAlerte' } } }
+    FiltreDepuis: { name: depuis, in: query, description: horodatage de l'événement ≥, schema: { type: string, format: date-time } }
+    FiltreJusqua: { name: jusqua, in: query, description: horodatage de l'événement <, schema: { type: string, format: date-time } }
+    FiltrePersonne: { name: personne, in: query, description: personne_id source, schema: { type: string } }
+    FiltreService: { name: service, in: query, description: libellé du service de la personne, schema: { type: string } }
+    RegrouperParSujet: { name: regrouperParSujet, in: query, schema: { type: boolean, default: false } }
+    TriAlertes: { name: tri, in: query, schema: { type: string, enum: [gravite, horodatage, statut], default: gravite } }
 
   responses:
     Conflit: { description: Conflit d'état, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Probleme' } } } }

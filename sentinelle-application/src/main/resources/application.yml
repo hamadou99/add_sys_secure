@@ -7,6 +7,37 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sentinelle}
     username: ${SPRING_DATASOURCE_USERNAME:sentinelle}
     password: ${SPRING_DATASOURCE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      # docs/07 §5 : 500 Mo au plus ; le fichier est copié sur disque en flux.
+      max-file-size: 500MB
+      max-request-size: 501MB
+      file-size-threshold: 1MB
+  jackson:
+    default-property-inclusion: non_null
+
+sentinelle:
+  cle-maitre: ${SENTINELLE_CLE_MAITRE:}
+  iri-base: ${SENTINELLE_IRI_BASE:https://sentinelle.example/id/}
+  tdb2: ${SENTINELLE_TDB2_REPERTOIRE:./donnees/tdb2}
+  lots: ${SENTINELLE_LOTS_REPERTOIRE:./donnees/lots}
+  ingestion:
+    seuil-rejet: 0.05
+    # Répertoire surveillé facultatif (EF-ING-01) : {depot}/{etab}/{fichier}. Non défini = inactif.
+    # depot: ${SENTINELLE_DEPOT_REPERTOIRE}
+    intervalle-depot-ms: 30000
+  detection:
+    cron: ${SENTINELLE_DETECTION_CRON:0 5 * * * *}
 
 management:
   endpoints:
