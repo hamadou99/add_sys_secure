@@ -161,7 +161,7 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 - Une exécution de détection met à jour les alertes ouvertes qu'elle retrouve (date de détection) : leur version augmente, et une transition préparée avant l'exécution reçoit 409 (à recharger). À revoir si cela gêne en pratique.
 - Limitation de débit de l'API (`docs/07` §5) non réalisée : elle n'est rattachée à aucun lot du plan.
 - Réimporter `roles.csv` remplace les sujets « rôle » et efface donc les incompatibilités déjà chargées : il faut redéposer `roles_incompatibles.csv` ensuite (ordre de dépôt du lot 3). Une suppression d'incompatibilité n'est pas possible par dépôt (mode ajout).
-- Image de l'interface : `docker build` échoue à `npm ci` dans l'environnement de travail (pas de réseau pendant la construction). L'image nginx a été vérifiée avec un `dist` construit sur l'hôte ; le parcours e2e a tourné contre cette image et l'application lancée en jar. `docker compose --profile ui up` complet reste à faire sur une machine avec réseau (CI ou pilote).
+- Image de l'interface : `docker build` échoue à `npm ci` dans l'environnement de travail (pas de réseau pendant la construction). L'image nginx a été vérifiée avec un `dist` construit sur l'hôte ; le parcours e2e a tourné contre cette image et l'application lancée en jar. La CI construit l'image complète à chaque PR et vérifie qu'elle démarre (`/config.json`, CSP, retour SPA). `docker compose --profile ui up` complet reste à faire sur la machine du pilote.
 - Licence : le README parle de code propriétaire alors que `LICENSE` est la GPL-3.0. Question ouverte avec le porteur du projet, non traitée ici.
 
 ## Idées pour plus tard
