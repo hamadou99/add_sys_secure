@@ -2,8 +2,8 @@
 
 Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 
-**Lot en cours** : Lot 2 — Ingestion (réalisé, en revue) ; prochain : Lot 3 — Application
-**Dernière mise à jour** : 2026-12-16 (lot 2 réalisé, PR ouverte)
+**Lot en cours** : Lot 3 — Application (réalisé, en revue) ; prochain : Lot 4 — Synthétique et performance
+**Dernière mise à jour** : 2026-12-17 (lot 3 réalisé, PR ouverte)
 
 ## Déjà fait avant le lot 0
 
@@ -44,7 +44,16 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 - **CA du lot 2** : isomorphisme Java/Python vert ; FHIR → pivot exact ; `GoldenSampleTest` vert ; fichier avec `nom_patient` refusé ; couverture des lignes du module 97,8 % (seuil JaCoCo 80 % posé dans le module) ; oracle conforme ; `./mvnw verify` vert.
 
 ## Lot 3 — Application
-- [ ] L3.1 · [ ] L3.2 · [ ] L3.3 · [ ] L3.4 · [ ] L3.5 · [ ] L3.6 · [ ] L3.7 · [ ] L3.8 · [ ] L3.9
+- [x] L3.1 Schéma et persistance — 2026-12-17. `V1__schema.sql` = `docs/04` §6 à l'identique + triggers qui refusent `UPDATE`, `DELETE` et `TRUNCATE` sur `journal_audit_outil` ; Hibernate en `ddl-auto: validate` ; entités et dépôts JPA (sauf le journal, écrit au lot 5, L5.5). `SchemaTest`.
+- [x] L3.2 Contrat d'abord — 2026-12-17. `openapi-generator-maven-plugin` 7.28.0 (`interfaceOnly`, `useSpringBoot3`, `useTags`, paquets `sn.sentinelle.api` et `sn.sentinelle.api.modele`) ; préfixe `/api/v1` posé par `PrefixeApi` ; `GestionnaireErreurs` : `application/problem+json`, 404 / 409 / 422 (validation comprise).
+- [x] L3.3 Établissements — 2026-12-17. `EtablissementService` + routes ; clé de pseudonymisation aléatoire de 32 octets, chiffrée en AES-256-GCM par `SENTINELLE_CLE_MAITRE` (IV de 12 octets, code de l'établissement en donnée authentifiée). `ChiffrementClesTest`, `EtablissementApiTest`.
+- [x] L3.4 `IngestionService` — 2026-12-17. Copie en flux dans `{lots}/{etab}/{id}` avec SHA-256 ; doublon (même empreinte, même type) déjà importé ou en cours → 409 ; traitement `@Async` sur un pool d'un fil (ordre de dépôt) ; conversion FHIR ; rapport SHACL du lot (EF-ING-06) ; statuts et rejets (1 000 détaillés au plus). Répertoire surveillé `sentinelle.ingestion.depot` (`{depot}/{etab}/{fichier}`, type d'après le nom). `LotApiTest`.
+- [x] L3.5 `CatalogueReglesInitializer` — 2026-12-17. Synchronise `regle_detection` au démarrage (code, volet, libellé, gravité, SHA-256). Routes `GET/PUT /regles` (EF-DET-05) : activation, gravité, `seuil`, `joursInactivite`. `CatalogueReglesTest`.
+- [x] L3.6 `ExecutionService` — 2026-12-17. `pg_try_advisory_lock` tenu par une connexion dédiée jusqu'à la fin de l'exécution ; chaîne `docs/03` §4 sur un pool dédié ; rapport (durées par étape, triplets, nouvelles / existantes par code) ; `@Scheduled` sur `sentinelle.detection.cron` ; au redémarrage, exécutions et lots restés en cours passent en `ECHEC` (ENF-08). `ExecutionConcurrenceTest`.
+- [x] L3.7 `AlerteService.rapprocher` — 2026-12-17. Clé `(établissement, code, sujet)` ; alerte ouverte : date de détection mise à jour ; alerte close : rouverte (événement `REDETECTION`) seulement si l'événement est postérieur à la dernière clôture ; enrichissement (nom, service, identifiant source, type du sujet) et preuve JSON (variables, libellés, code, fichier, version, paramètres). `AlerteRapprochementTest`.
+- [x] L3.8 Lecture des alertes — 2026-12-17. Filtres (code, volet, gravité, statut, période, personne, service), tri (gravité, horodatage, statut), pagination, regroupement par sujet, en SQL (Criteria) ; détail avec preuve et historique ; export CSV (`;`, UTF-8).
+- [x] L3.9 `ApplicationGoldenTest` — 2026-12-17. Établissement `demo`, dépôt par l'API des 12 fichiers de `data/samples/pivot` dans l'ordre, `seuil` = 5 par `PUT /regles/A06`, horloge fixée au 2026-12-01T00:00:00Z : alertes en base = attendus de l'oracle pour les 15 codes ; seconde exécution : 0 nouvelle, mêmes alertes.
+- **CA du lot 3** : `ApplicationGoldenTest` vert ; idempotence prouvée (seconde exécution) ; exécution demandée pendant une exécution en cours → 409 (`ExecutionConcurrenceTest`) ; oracle conforme ; `./mvnw verify` vert (39 tests dans le module, couverture des lignes 93 % hors code généré).
 
 ## Lot 4 — Synthétique et performance
 - [ ] L4.1 · [ ] L4.2 · [ ] L4.3 · [ ] L4.4 · [ ] L4.5
@@ -88,6 +97,19 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 | 2026-12-16 | L2.4 | `roles_incompatibles.csv` et `patients.csv` sont ajoutés, pas remplacés. | Leurs triplets portent sur des sujets décrits par d'autres fichiers (rôles, personnes) : un remplacement effacerait ces derniers. |
 | 2026-12-16 | L2.6 | Action FHIR `D` (suppression) ou inconnue : événement écarté avec avertissement. | `docs/04` §5 ne donne pas d'équivalent pivot. |
 | 2026-12-16 | L2.2 | La validation SHACL du lot (EF-ING-06) et l'historisation (EF-ING-08) sont laissées au lot 3 (`IngestionService`, L3.4). | Le lot 2 ne les demande pas ; `ValidateurQualite` (lot 1) est prêt, `GoldenSampleTest` l'exerce. |
+| 2026-12-17 | L3.2 | `api/openapi.yaml` : les filtres de la liste des alertes deviennent des paramètres réutilisables, aussi déclarés sur `/alertes/export`. | L'export annonçait « mêmes filtres que la liste » sans les déclarer ; l'interface générée n'aurait reçu aucun filtre. Contrat revalidé (openapi-spec-validator). |
+| 2026-12-17 | L3.2 | Routes non encore implémentées (transitions, « Mes alertes », consultations, tableau de bord, journal) : méthodes par défaut des interfaces générées, qui répondent 501. | Elles appartiennent aux lots 5 et 6 ; `actionsPossibles` est vide en attendant `AlerteWorkflow` (L5.3). |
+| 2026-12-17 | L3.3 | Sans authentification (lot 5), `depose_par` et `declenchee_par` valent `anonyme`. | Spring Security et Keycloak arrivent en L5.1 ; `UtilisateurCourant` lira alors le jeton. |
+| 2026-12-17 | L3.4 | Ligne `0` dans `rejets` = remarque sur le fichier entier (motif d'un refus en bloc, avertissement FHIR, erreur technique) ; `nbRejets` ne compte que les lignes. | Le contrat `Lot` n'a pas de champ « motif du refus ». |
+| 2026-12-17 | L3.4 | Un fichier refusé ou en échec peut être redéposé : la même ligne `lot_ingestion` est remise à `RECU` et retraitée. | La contrainte `UNIQUE (etablissement_id, empreinte_sha256, type_fichier)` de `docs/04` interdit une seconde ligne ; `docs/03` ne refuse que le doublon d'un fichier importé avec succès. |
+| 2026-12-17 | L3.4 | Rapport SHACL d'un lot : formes appliquées à TBox ∪ faits connus ∪ lot, après règles ; seules les violations dont le nœud est un sujet du lot sont gardées. | Décision L1.6 (les formes ont besoin des inférences) ; sans filtre, chaque lot répéterait les violations des lots précédents. |
+| 2026-12-17 | L3.4 | Les fichiers reçus sont conservés en clair dans `SENTINELLE_LOTS_REPERTOIRE`. | `docs/07` §5 place le chiffrement au repos sur le volume (LUKS), pas dans l'application. |
+| 2026-12-17 | L3.5 | Routes `GET/PUT /etablissements/{etab}/regles` réalisées au lot 3. | EF-DET-05 (M) n'est rattachée à aucun lot ; `ApplicationGoldenTest` a besoin de `seuil` = 5. Paramètres réglables déduits des variables de la requête : `seuil` si `?seuil`, `joursInactivite` si `?dateLimite`. |
+| 2026-12-17 | L3.6 | `dateReference` = début de l'exécution, lu sur une `Clock` injectée ; les tests la fixent au 2026-12-01T00:00:00Z. | Rend le jeu doré déterministe (B01, B07) sans paramètre caché dans l'API. |
+| 2026-12-17 | L3.7 | Une alerte rouverte par une nouvelle détection compte parmi les « nouvelles » du rapport ; une alerte close non rouverte compte parmi les « existantes ». | EF-DET-07 ne distingue que deux compteurs. |
+| 2026-12-17 | L3.7 | Un sujet présent sur plusieurs lignes d'une détection (A06 : une ligne par jour) donne une seule alerte, avec la ligne la plus récente. | La clé d'alerte est `(établissement, code, sujet)`. |
+| 2026-12-17 | L3.8 | Regroupement par sujet : la ligne gardée est la plus grave, puis celle de plus petit code ; `autresCodesMemeSujet` liste tous les autres codes du sujet, filtres ou non. | `docs/05` §4 : afficher les cumuls voulus (A-0008 → A07 avec A01). |
+| 2026-12-17 | L3.8 | Filtre `service` = libellé du service de la personne (sans tenir compte de la casse). | `alerte.personne_service` stocke le libellé (dénormalisation, `docs/04` §6). |
 
 ## Écarts et problèmes ouverts
 - Keycloak n'a pas été démarré lors de la vérification locale de `docker compose up` (image `quay.io` inaccessible depuis l'environnement de travail) ; l'application ne dépend pas encore de Keycloak.
@@ -95,6 +117,7 @@ Tenu à jour par Claude Code à la fin de chaque tâche (voir `CLAUDE.md` §7).
 - Licence : le README parle de code propriétaire alors que `LICENSE` est la GPL-3.0. Question ouverte avec le porteur du projet, non traitée ici.
 
 ## Idées pour plus tard
+- Filtrer au chargement le bruit des avertissements Jena sur les IRI `urn:swrl#…` de l'ontologie (journaux de démarrage très verbeux).
 - Décision d'accès en temps réel (point de décision ABAC) : hors MVP, risque clinique.
 - Connecteur direct à l'API du DPI national quand son format sera connu.
 - Score de risque par personne combinant plusieurs détections.
