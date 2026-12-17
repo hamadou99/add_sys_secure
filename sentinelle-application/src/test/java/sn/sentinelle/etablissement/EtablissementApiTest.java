@@ -12,8 +12,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import sn.sentinelle.IntegrationTest;
+import sn.sentinelle.securite.Role;
+import sn.sentinelle.securite.WithMockJwt;
 
 /** L3.3 : création d'établissement (EF-ADM-01), clé de pseudonymisation chiffrée. */
+@WithMockJwt(
+    roles = {Role.ADMIN_PLATEFORME, Role.ADMIN_ETABLISSEMENT},
+    etablissements = {"etab-creation", "inconnu"})
 class EtablissementApiTest extends IntegrationTest {
 
   @Autowired private EtablissementRepository depot;

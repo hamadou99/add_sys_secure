@@ -1,26 +1,40 @@
 package sn.sentinelle.web;
 
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
+import java.util.Optional;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import sn.sentinelle.securite.ConvertisseurJwt;
+import sn.sentinelle.securite.Utilisateur;
 
 /**
- * Nom de l'utilisateur de la requête en cours, pour les colonnes {@code depose_par} et {@code
- * declenchee_par}. Sans authentification (avant le lot 5, L5.1), le nom est {@value #ANONYME}.
+ * Utilisateur de la requête en cours, lu dans le jeton OIDC (L5.1). Hors requête (planificateur,
+ * traitements asynchrones), il n'y a pas d'utilisateur : {@link #nom()} vaut alors {@value #AUCUN}.
  */
 public final class UtilisateurCourant {
 
-  public static final String ANONYME = "anonyme";
+  /** Nom écrit quand aucune authentification n'est disponible (hors requête). */
+  public static final String AUCUN = "anonyme";
 
   private UtilisateurCourant() {}
 
-  public static String nom() {
-    if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributs) {
-      HttpServletRequest requete = attributs.getRequest();
-      if (requete.getUserPrincipal() != null) {
-        return requete.getUserPrincipal().getName();
-      }
+  public static Optional<Utilisateur> courant() {
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    if (auth instanceof JwtAuthenticationToken jeton && jeton.isAuthenticated()) {
+      return Optional.of(ConvertisseurJwt.utilisateur(jeton.getToken()));
     }
-    return ANONYME;
+    return Optional.empty();
+  }
+
+  /**
+   * @throws IllegalStateException hors d'une requête authentifiée (la configuration de sécurité
+   *     l'interdit sur toutes les routes de l'API)
+   */
+  public static Utilisateur exiger() {
+    return courant().orElseThrow(() -> new IllegalStateException("No authenticated user"));
+  }
+
+  public static String nom() {
+    return courant().map(Utilisateur::nom).orElse(AUCUN);
   }
 }

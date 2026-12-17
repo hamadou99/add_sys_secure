@@ -1,5 +1,8 @@
 package sn.sentinelle;
 
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Clock;
@@ -9,24 +12,31 @@ import java.time.ZoneOffset;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.DefaultMockMvcBuilder;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 import org.testcontainers.containers.PostgreSQLContainer;
+import sn.sentinelle.securite.Jetons;
+import sn.sentinelle.securite.WithMockJwt;
 
 /**
- * Base des tests d'intégration : un seul conteneur PostgreSQL 16 et un seul contexte Spring pour
- * toutes les classes. L'horloge est fixée au 1er décembre 2026 à minuit UTC, date de référence des
- * jeux dorés ({@code docs/05} §5). Chaque classe utilise ses propres codes d'établissement.
+ * Base des tests d'intégration. Les requêtes passent par la vraie chaîne de sécurité : une classe
+ * déclare l'identité de ses requêtes par {@link WithMockJwt} (sinon elles sont anonymes).
+ *
+ * <p>: un seul conteneur PostgreSQL 16 et un seul contexte Spring pour toutes les classes.
+ * L'horloge est fixée au 1er décembre 2026 à minuit UTC, date de référence des jeux dorés ({@code
+ * docs/05} §5). Chaque classe utilise ses propres codes d'établissement.
  */
 @SpringBootTest
-@AutoConfigureMockMvc
 @Import(IntegrationTest.HorlogeFixe.class)
 public abstract class IntegrationTest {
 
@@ -39,8 +49,26 @@ public abstract class IntegrationTest {
     POSTGRES.start();
   }
 
-  @Autowired protected MockMvc mvc;
+  /** Requêtes de la classe, authentifiées par défaut selon son {@link WithMockJwt}. */
+  protected MockMvc mvc;
+
   @Autowired protected ObjectMapper json;
+
+  /**
+   * Construit {@link #mvc} avec la chaîne de sécurité complète. Fait à l'injection, donc avant un
+   * éventuel {@code @BeforeAll} d'une classe {@code PER_CLASS}.
+   */
+  @Autowired
+  void construireMvc(WebApplicationContext contexte) {
+    DefaultMockMvcBuilder constructeur =
+        MockMvcBuilders.webAppContextSetup(contexte).apply(springSecurity());
+    WithMockJwt identite =
+        AnnotatedElementUtils.findMergedAnnotation(getClass(), WithMockJwt.class);
+    if (identite != null) {
+      constructeur.defaultRequest(get("/").with(Jetons.de(identite)));
+    }
+    mvc = constructeur.build();
+  }
 
   @TestConfiguration(proxyBeanMethods = false)
   static class HorlogeFixe {

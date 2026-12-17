@@ -6,8 +6,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import sn.sentinelle.api.EtablissementsApi;
 import sn.sentinelle.api.modele.EtablissementCreation;
+import sn.sentinelle.securite.Role;
+import sn.sentinelle.securite.Utilisateur;
+import sn.sentinelle.web.UtilisateurCourant;
 
-/** Routes {@code /etablissements} (L3.3). Les rôles arrivent au lot 5 (L5.1). */
+/**
+ * Routes {@code /etablissements} (L3.3). La création est réservée à {@code ADMIN_PLATEFORME}
+ * ({@code MatriceAcces}) ; la liste ne montre que les établissements du jeton, sauf à
+ * l'administrateur de la plateforme qui les voit tous (docs/07 §2).
+ */
 @RestController
 public class EtablissementController implements EtablissementsApi {
 
@@ -19,7 +26,12 @@ public class EtablissementController implements EtablissementsApi {
 
   @Override
   public ResponseEntity<List<sn.sentinelle.api.modele.Etablissement>> etablissementsGet() {
-    return ResponseEntity.ok(service.lister().stream().map(EtablissementController::dto).toList());
+    Utilisateur u = UtilisateurCourant.exiger();
+    return ResponseEntity.ok(
+        service.lister().stream()
+            .filter(e -> u.a(Role.ADMIN_PLATEFORME) || u.voit(e.getCode()))
+            .map(EtablissementController::dto)
+            .toList());
   }
 
   @Override

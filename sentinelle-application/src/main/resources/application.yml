@@ -25,6 +25,16 @@ spring:
       file-size-threshold: 1MB
   jackson:
     default-property-inclusion: non_null
+  # L5.1 : jetons JWT de Keycloak (realm sentinelle, docs/07 §2). L'émetteur est l'URL publique de
+  # Keycloak (celle des jetons) ; les clés sont lues sur son URL interne. Audience exigée :
+  # sentinelle-api (mappeur du client sentinelle-web, deploy/keycloak/realm-sentinelle.json).
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${SENTINELLE_OIDC_EMETTEUR:http://localhost:8180/auth/realms/sentinelle}
+          jwk-set-uri: ${SENTINELLE_OIDC_CLES:http://localhost:8180/auth/realms/sentinelle/protocol/openid-connect/certs}
+          audiences: ${SENTINELLE_OIDC_AUDIENCE:sentinelle-api}
 
 sentinelle:
   cle-maitre: ${SENTINELLE_CLE_MAITRE:}
@@ -38,6 +48,11 @@ sentinelle:
     intervalle-depot-ms: 30000
   detection:
     cron: ${SENTINELLE_DETECTION_CRON:0 5 * * * *}
+  revue:
+    # EF-REV-06 : affectation automatique des nouvelles alertes, par établissement.
+    # referents:
+    #   demo: { dpo: dpo.demo, rssi: rssi.demo }
+    referents: {}
 
 management:
   endpoints:

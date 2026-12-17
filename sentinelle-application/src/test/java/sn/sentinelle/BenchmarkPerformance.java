@@ -35,6 +35,8 @@ import sn.sentinelle.alerte.Alerte;
 import sn.sentinelle.alerte.AlerteRepository;
 import sn.sentinelle.etablissement.EtablissementRepository;
 import sn.sentinelle.ingestion.TypeFichier;
+import sn.sentinelle.securite.Role;
+import sn.sentinelle.securite.WithMockJwt;
 
 /**
  * L4.3 et L4.4 : mesure d'ENF-01 sur le jeu synthétique ({@code tools/generer_jeu_synthetique.py}),
@@ -51,6 +53,9 @@ import sn.sentinelle.ingestion.TypeFichier;
 @Tag("perf")
 @TestPropertySource(
     properties = "sentinelle.tdb2=${java.io.tmpdir}/sentinelle-perf/${random.uuid}/tdb2")
+@WithMockJwt(
+    roles = {Role.ADMIN_PLATEFORME, Role.ADMIN_ETABLISSEMENT, Role.AUDITEUR},
+    etablissements = {"perf"})
 class BenchmarkPerformance extends IntegrationTest {
 
   static final String ETAB = "perf";

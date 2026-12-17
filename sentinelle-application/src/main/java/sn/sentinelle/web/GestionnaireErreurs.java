@@ -4,11 +4,13 @@ import jakarta.validation.ConstraintViolationException;
 import java.net.URI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -19,7 +21,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 /**
  * Erreurs de l'API en {@code application/problem+json} (RFC 9457, L3.2). Les codes suivent {@code
- * docs/06} : {@code 404} introuvable, {@code 409} conflit, {@code 422} validation.
+ * docs/06} : {@code 403} rôle insuffisant, {@code 404} introuvable ou invisible, {@code 409}
+ * conflit (dont version périmée), {@code 422} validation.
  */
 @RestControllerAdvice
 public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
@@ -35,6 +38,26 @@ public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
   @ExceptionHandler(ConflitException.class)
   ProblemDetail conflit(ConflitException e) {
     return probleme(HttpStatus.CONFLICT, "conflit", "Conflit", e.getMessage());
+  }
+
+  @ExceptionHandler({InterditException.class, AccessDeniedException.class})
+  ProblemDetail interdit(RuntimeException e) {
+    return probleme(
+        HttpStatus.FORBIDDEN,
+        "interdit",
+        "Accès refusé",
+        e instanceof InterditException
+            ? e.getMessage()
+            : "Votre rôle ou votre établissement ne permet pas cette action.");
+  }
+
+  @ExceptionHandler(OptimisticLockingFailureException.class)
+  ProblemDetail versionPerimee(OptimisticLockingFailureException e) {
+    return probleme(
+        HttpStatus.CONFLICT,
+        "conflit",
+        "Conflit",
+        "La ressource a été modifiée entre-temps : rechargez-la.");
   }
 
   @ExceptionHandler(InvalideException.class)
